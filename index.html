@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Binario Tedesco</title>
+<meta name="claude:search" content="Corso di tedesco per italiani, da A1 a C2, pensato per il telefono. Ogni livello è una tratta in treno da Verona a Berlino con lezioni di parole, frasi e grammatica, ripasso delle parole ed esame finale che segna il livello completato. App di lingue in stile Duolingo con illustrazioni da manifesto ferroviario.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tedesco">
+<meta name="theme-color" content="#0b5560">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0b1b1f);--ink:light-dark(#10282d,#eaf4f3);--soft:light-dark(#4d6468,#a5bdc0);
+--panel:light-dark(#eef6f4,#14292e);--line:light-dark(#cfe0dd,#2a454b);
+--teal:light-dark(#0b5560,#5cc3c4);--onteal:light-dark(#fff,#06262b);
+--red:light-dark(#d2301f,#ff7b66);--ok:light-dark(#157043,#6fd39b);
+--okbg:light-dark(#dcf3e5,#143a28);--nobg:light-dark(#fde4de,#46211c);
+--der:light-dark(#1b5fc1,#8bbcff);--die:light-dark(#c22b3c,#ff97a0);--das:light-dark(#157043,#6fd39b);
+--head:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:25px}h3{font-size:20px}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.wait{padding:40vh 20px 0;text-align:center}
+#app{min-height:100%}
+.page{padding:0 max(16px,env(safe-area-inset-right,0px)) calc(96px + var(--sb)) max(16px,env(safe-area-inset-left,0px));max-width:760px;margin:auto}
+.page.top{padding-top:calc(24px + var(--st))}
+.soft{color:var(--soft)}.small{font-size:15px}
+.stack{display:grid;gap:14px}
+.btn{background:var(--teal);color:var(--onteal);font-weight:700;border-radius:12px;padding:13px 20px;width:100%;min-height:52px}
+.btn:active{transform:translateY(1px)}.btn:disabled{background:var(--line);color:var(--soft)}
+.btn.alt{background:none;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.btn.bad{background:var(--red);color:light-dark(#fff,#2a0b06)}
+
+/* barra in basso */
+#nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:5}
+#nav button{flex:1;max-width:160px;display:grid;justify-items:center;gap:2px;padding:8px 2px;font-size:13px;font-weight:600;color:var(--soft)}
+#nav button[aria-current]{color:var(--teal)}
+#nav svg{width:25px;height:25px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;flex:none}
+
+/* percorso */
+.hero{position:relative;color:#fff;background:#0b5560}
+.hero .scene{display:block;width:100%;height:clamp(250px,62vw,380px)}
+.stats{position:absolute;inset:calc(12px + var(--st)) 16px auto;display:flex;justify-content:space-between;gap:8px;max-width:728px;margin:auto}
+.stats span{background:#0b5560;border-radius:99px;padding:5px 13px;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.route{background:#0b5560;padding:2px 16px 18px}
+.route>div{max-width:728px;margin:auto}
+.route p{color:#d5ecea;margin-top:6px}
+.levels{display:flex;justify-content:space-between;position:relative;margin:18px auto 0;max-width:728px}
+.levels::before{content:"";position:absolute;left:22px;right:22px;top:21px;height:4px;background:#5fa3a6}
+.levels button{position:relative;width:46px;height:46px;border-radius:50%;background:#0b5560;border:4px solid #5fa3a6;color:#fff;font:700 17px var(--head);padding:0}
+.levels .open{border-color:#fff}.levels .passed{background:#fff;color:#0b5560;border-color:#fff}
+.levels [aria-pressed=true]{outline:3px solid #ffb27d;outline-offset:3px}
+.next{margin:20px 0 6px}
+.stops{list-style:none;padding:0;margin:14px 0 0}
+.stops li{position:relative;padding-left:44px}
+.stops li::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:5px;background:var(--line)}
+.stops li:first-child::before{top:36px}.stops li:last-child::before{bottom:calc(100% - 36px)}
+.stops li.full::before{background:var(--teal)}
+.stops li::after{content:"";position:absolute;left:6px;top:26px;width:21px;height:21px;border-radius:50%;background:var(--bg);border:5px solid var(--line)}
+.stops li.some::after{border-color:var(--teal)}.stops li.full::after{background:var(--teal);border-color:var(--teal)}
+.stops li.exam::after{border-radius:4px;border-color:var(--red)}.stops li.exam.full::after{background:var(--red)}
+.stop{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 0;border-bottom:1px solid var(--line);min-height:72px}
+.stop b{display:block;font-size:18px;line-height:1.25}
+.pips{display:flex;gap:4px;flex:none}.pips i{width:10px;height:10px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--teal)}
+.locked{background:var(--panel);border-radius:14px;padding:18px;margin-top:18px}
+
+/* unità */
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--teal);font-weight:600;padding:0;margin-bottom:8px}
+.tip{background:var(--panel);border-radius:14px;padding:6px 18px}
+.tip p{padding:11px 0}.tip p+p{border-top:1px solid var(--line)}
+.lessons button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;border:2px solid var(--line);border-radius:14px;margin-top:10px}
+.lessons b{display:block}.lessons .did{border-color:var(--teal)}
+.words{list-style:none;padding:0;margin:8px 0 0}
+.words li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:7px 0}
+.words li>div{flex:1}.words b{display:block;line-height:1.3;overflow-wrap:break-word}
+.say{color:var(--teal);width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none;border-radius:50%}
+.box{display:flex;gap:3px}.box i{width:6px;height:16px;border-radius:2px;background:var(--line)}.box i.on{background:var(--teal)}
+.der{color:var(--der)}.die{color:var(--die)}.das{color:var(--das)}
+
+/* esercizi */
+.run{display:flex;flex-direction:column;min-height:100dvh;max-width:640px;margin:auto;padding:calc(10px + var(--st)) 16px 0}
+.run header{display:flex;align-items:center;gap:10px}
+.run header button{width:44px;padding:0;margin-left:-10px;color:var(--soft)}
+.bar{flex:1;height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .3s}
+.count{font-weight:600;font-variant-numeric:tabular-nums;color:var(--soft);font-size:15px}
+.q{flex:1;padding:22px 0 20px;display:grid;gap:18px;align-content:start}
+.ask{font-weight:600;color:var(--soft)}
+.big{font:700 30px/1.2 var(--head);overflow-wrap:break-word;text-wrap:balance}
+.text{background:var(--panel);border-radius:14px;padding:16px 18px;line-height:1.6}
+.text h3{margin-bottom:8px}
+.card{background:var(--panel);border-radius:18px;padding:38px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+.card .big{font-size:36px}.card p{font-size:20px}
+.play{background:var(--teal);color:var(--onteal);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:4px auto}.play svg{width:42px;height:42px}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);border-radius:13px;padding:12px 16px;text-align:left;font-weight:500;min-height:54px;width:100%}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--panel)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--nobg)}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pairs .opt{text-align:center;padding:10px 8px;line-height:1.25;overflow-wrap:break-word;hyphens:auto}.pairs .gone{opacity:.35}
+.slots{min-height:112px;border-block:2px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:2px solid var(--line);border-radius:11px;padding:7px 13px;font-weight:600;background:var(--bg)}
+.tile:disabled{color:transparent;background:var(--line)}
+.field{width:100%;border:2px solid var(--line);border-radius:13px;padding:13px 15px;background:var(--bg);font-size:20px}
+.field:focus{border-color:var(--teal);outline:0}
+.keys{display:flex;gap:8px;margin-top:10px}.keys button{flex:1;max-width:64px;border:2px solid var(--line);border-radius:10px;font-weight:600}
+.foot{position:sticky;bottom:0;background:var(--bg);margin:0 -16px;padding:14px 16px calc(16px + var(--sb))}
+.foot.good{background:var(--okbg)}.foot.no{background:var(--nobg)}
+.fb{margin-bottom:12px}.fb b{font-size:19px}
+
+/* biglietti */
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 84px;border-radius:14px;background:var(--panel);overflow:hidden;color:var(--soft)}
+.ticket>div{padding:15px 18px}
+.ticket .stub{display:grid;place-items:center;border-left:3px dashed var(--bg);font:700 36px var(--head);padding:0}
+.ticket b{font:700 21px/1.15 var(--head);display:block}
+.ticket.on{background:#0b5560;color:#e4f4f2}.ticket.on b{color:#fff}.ticket.on .stub{background:#d2301f;color:#fff}
+.end{text-align:center;justify-items:center}.end .scene{width:100%;height:200px;border-radius:18px}
+.score{font:700 68px/1 var(--head);font-variant-numeric:tabular-nums}
+.skill{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:10px;align-items:center;text-align:left;width:100%;font-weight:600}
+.skill .bar{height:14px}.skill span:last-child{text-align:right}
+.err{border-top:1px solid var(--line);padding:12px 0;text-align:left;width:100%}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.figs b{display:block;font:700 34px/1.1 var(--head);font-variant-numeric:tabular-nums}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:112px}
+.week div{display:grid;align-content:end;justify-items:center;height:100%;font-size:13px;color:var(--soft);gap:4px}
+.week i{width:100%;max-width:38px;border-radius:5px 5px 0 0;background:var(--line);min-height:4px}.week i.hit{background:var(--teal)}
+.seg{display:flex;gap:8px}.seg button{flex:1;border:2px solid var(--line);border-radius:11px;font-weight:600;padding:6px 2px}.seg [aria-pressed=true]{border-color:var(--teal);background:var(--teal);color:var(--onteal)}
+textarea.field{font-size:16px;height:92px;resize:vertical}
+section{margin-top:30px;display:grid;gap:12px}
+
+#sheet{position:fixed;inset:0;background:rgb(4 20 24/.6);display:grid;place-items:end center;z-index:20}
+#sheet>div{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:24px 18px calc(20px + var(--sb));display:grid;gap:12px;max-height:88dvh;overflow:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:700px){.opts.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main id="app"><p class="wait">Il corso sta partendo…</p></main>
+<nav id="nav" aria-label="Sezioni"></nav>
+<div id="sheet" hidden></div>
+<script>
+// Contenuti A1 e A2.
+// w: [tedesco, italiano]  s: [frase tedesca, traduzione]  g: [frase con ___, giusta, sbagliate separate da |, spiegazione]
+// Non cambiare gli id: i progressi salvati si basano su id delle unità e parole tedesche.
+window.LEVELS = [
+{ id:"A1", from:"Verona", to:"Bolzano", name:"Principiante", can:"Ti presenti, chiedi e dai informazioni semplici, capisci frasi di tutti i giorni.",
+units:[
+{ id:"a1-1", t:"Saluti e presentazioni", tip:[
+ "Il verbo <b>sein</b> (essere): ich <b>bin</b>, du <b>bist</b>, er/sie/es <b>ist</b>, wir <b>sind</b>, ihr <b>seid</b>, sie/Sie <b>sind</b>.",
+ "In tedesco il soggetto si dice sempre: «Sono Marco» diventa <b>Ich</b> bin Marco.",
+ "<b>Sie</b> con la maiuscola è la forma di cortesia, il nostro «Lei», e vuole il verbo al plurale: Wie heißen Sie?"],
+w:[["hallo","ciao (quando ci si incontra)"],["tschüss","ciao (quando si va via)"],["danke","grazie"],["bitte","prego, per favore"],["ja","sì"],["nein","no"],["der Name","il nome"],["heißen","chiamarsi"],["kommen","venire"],["guten Morgen","buongiorno (di mattina)"]],
+s:[["Ich heiße Marco.","Mi chiamo Marco."],["Wie heißen Sie?","Come si chiama Lei?"],["Ich komme aus Italien.","Vengo dall'Italia."],["Wie geht es dir?","Come stai?"],["Das ist meine Frau.","Questa è mia moglie."]],
+g:[["Ich ___ Italiener.","bin","ist|bist","Con ich si usa bin."],["Wie ___ du?","heißt","heiße|heißen","du heißt: tu ti chiami."],["Woher ___ Sie?","kommen","kommst|kommt","Con Sie il verbo finisce in -en."],["Wir ___ aus Rom.","sind","seid|bin","Con wir si usa sind."],["Ich komme ___ Italien.","aus","von|in","La provenienza da un Paese si esprime con aus."]]},
+{ id:"a1-2", t:"La famiglia", tip:[
+ "Ogni nome ha un genere: <b>der</b> (maschile), <b>die</b> (femminile), <b>das</b> (neutro). Non coincide sempre con l'italiano, quindi impara nome e articolo insieme.",
+ "Tutti i nomi si scrivono con la <b>maiuscola</b>.",
+ "«Avere» è <b>haben</b>: ich habe, du hast, er/sie hat, wir haben, ihr habt, sie haben."],
+w:[["die Mutter","la madre"],["der Vater","il padre"],["der Bruder","il fratello"],["die Schwester","la sorella"],["das Kind","il bambino"],["die Eltern","i genitori"],["der Sohn","il figlio"],["die Tochter","la figlia"],["die Großmutter","la nonna"],["die Familie","la famiglia"]],
+s:[["Ich habe zwei Brüder.","Ho due fratelli."],["Meine Schwester heißt Anna.","Mia sorella si chiama Anna."],["Hast du Kinder?","Hai figli?"],["Mein Vater ist Lehrer.","Mio padre è insegnante."],["Wir sind eine große Familie.","Siamo una famiglia numerosa."]],
+g:[["Ich ___ eine Schwester.","habe","bin|hat","Il possesso si esprime con haben: ich habe."],["Er ___ einen Sohn.","hat","habe|ist","er/sie/es hat."],["Das ist ___ Mutter.","meine","mein|meinen","Mutter è femminile, quindi meine."],["___ Vater kommt aus Bern.","Mein","Meine|Meinen","Vater è maschile e soggetto, quindi mein senza finale."],["Wie alt ___ deine Kinder?","sind","ist|hat","Per l'età si usa sein (essere), non avere."]]},
+{ id:"a1-3", t:"Numeri e ore", tip:[
+ "Dal 21 al 99 si dicono prima le unità: 21 = <b>einundzwanzig</b>, cioè «uno-e-venti».",
+ "Attenzione: <b>halb acht</b> sono le <b>sette e mezza</b>, cioè «metà strada verso le otto».",
+ "Le ore vogliono <b>um</b> (um acht Uhr), i giorni <b>am</b> (am Montag), mesi e stagioni <b>im</b> (im Mai)."],
+w:[["eins","uno"],["drei","tre"],["sieben","sette"],["zwölf","dodici"],["zwanzig","venti"],["hundert","cento"],["die Uhr","l'orologio"],["die Stunde","l'ora (durata)"],["heute","oggi"],["morgen","domani"]],
+s:[["Wie spät ist es?","Che ore sono?"],["Es ist halb acht.","Sono le sette e mezza."],["Der Kurs beginnt um neun Uhr.","Il corso comincia alle nove."],["Am Montag arbeite ich.","Lunedì lavoro."],["Ich bin dreißig Jahre alt.","Ho trent'anni."]],
+g:[["Der Zug kommt ___ zehn Uhr.","um","am|im","L'ora precisa vuole um."],["___ Sonntag schlafe ich lange.","Am","Im|Um","I giorni vogliono am."],["___ August fahren wir nach Italien.","Im","Am|Um","I mesi vogliono im."],["Zweiundvierzig ist ___.","42","24|402","zwei-und-vierzig: due e quaranta."],["Halb drei bedeutet ___.","2:30","3:30|3:15","halb guarda all'ora successiva: metà verso le tre."]]},
+{ id:"a1-4", t:"Mangiare e bere", tip:[
+ "L'oggetto diretto va all'<b>accusativo</b>. Cambia solo il maschile: der → <b>den</b>, ein → <b>einen</b>.",
+ "«Vorrei» si dice <b>ich möchte</b>: Ich möchte einen Kaffee.",
+ "Per negare un nome si usa <b>kein</b>: Ich trinke <b>keinen</b> Wein."],
+w:[["das Brot","il pane"],["das Wasser","l'acqua"],["der Kaffee","il caffè"],["der Apfel","la mela"],["die Milch","il latte"],["das Fleisch","la carne"],["der Käse","il formaggio"],["das Ei","l'uovo"],["essen","mangiare"],["trinken","bere"]],
+s:[["Ich möchte einen Kaffee.","Vorrei un caffè."],["Ich esse kein Fleisch.","Non mangio carne."],["Was möchten Sie trinken?","Che cosa desidera bere?"],["Die Rechnung, bitte.","Il conto, per favore."],["Das Brot schmeckt sehr gut.","Il pane è molto buono."]],
+g:[["Ich trinke ___ Tee.","einen","ein|eine","Tee è maschile: all'accusativo ein diventa einen."],["Sie isst ___ Apfel.","den","der|dem","Oggetto diretto maschile: den."],["Ich habe ___ Hunger.","keinen","nicht|keine","Un nome si nega con kein; Hunger è maschile."],["Er ___ ein Ei.","isst","esst|esse","essen cambia vocale: ich esse, er isst."],["Ich ___ ein Wasser, bitte.","möchte","möchtet|möchten","ich möchte: vorrei."]]},
+{ id:"a1-5", t:"Casa e oggetti", tip:[
+ "Il plurale ha più forme: der Tisch → die Tisch<b>e</b>, das Bild → die Bild<b>er</b>, die Lampe → die Lampe<b>n</b>, das Auto → die Auto<b>s</b>. L'articolo plurale è sempre <b>die</b>.",
+ "I pronomi seguono il genere: der Tisch → <b>er</b>, die Lampe → <b>sie</b>, das Bett → <b>es</b>.",
+ "«C'è» e «ci sono» si dicono entrambi <b>es gibt</b>, seguito dall'accusativo."],
+w:[["das Haus","la casa"],["die Wohnung","l'appartamento"],["das Zimmer","la stanza"],["die Küche","la cucina"],["der Tisch","il tavolo"],["der Stuhl","la sedia"],["das Bett","il letto"],["die Tür","la porta"],["das Fenster","la finestra"],["der Schlüssel","la chiave"]],
+s:[["Die Wohnung hat drei Zimmer.","L'appartamento ha tre stanze."],["Wo ist mein Schlüssel?","Dov'è la mia chiave?"],["Das Fenster ist offen.","La finestra è aperta."],["Es gibt hier keinen Tisch.","Qui non c'è nessun tavolo."],["Die Küche ist klein, aber schön.","La cucina è piccola ma bella."]],
+g:[["Der Tisch ist neu. ___ ist schön.","Er","Es|Sie","Tisch è maschile, quindi er."],["___ Lampe kostet 20 Euro.","Die","Der|Das","I nomi in -e sono spesso femminili."],["Hier gibt es ___ Balkon.","einen","ein|einer","es gibt regge l'accusativo; Balkon è maschile."],["Das Zimmer hat zwei ___.","Fenster","Fensters|Fensteren","das Fenster resta invariato al plurale."],["Wo ___ die Stühle?","sind","ist|seid","die Stühle è plurale."]]},
+{ id:"a1-6", t:"La giornata", tip:[
+ "Il verbo coniugato sta sempre al <b>secondo posto</b>: Heute <b>gehe</b> ich zur Arbeit. Se la frase inizia con «oggi», il soggetto va dopo il verbo.",
+ "I verbi <b>separabili</b> si dividono e il prefisso va in fondo: aufstehen → Ich <b>stehe</b> um sieben <b>auf</b>."],
+w:[["aufstehen","alzarsi"],["schlafen","dormire"],["arbeiten","lavorare"],["lernen","imparare, studiare"],["kochen","cucinare"],["einkaufen","fare la spesa"],["der Morgen","il mattino"],["der Abend","la sera"],["die Arbeit","il lavoro"],["müde","stanco"]],
+s:[["Ich stehe um sieben Uhr auf.","Mi alzo alle sette."],["Heute gehe ich nicht zur Arbeit.","Oggi non vado al lavoro."],["Am Abend koche ich gern.","La sera cucino volentieri."],["Wann kaufst du ein?","Quando fai la spesa?"],["Ich lerne jeden Tag Deutsch.","Studio tedesco ogni giorno."]],
+g:[["Ich stehe um sechs Uhr ___.","auf","an|aus","aufstehen è separabile: il prefisso auf va in fondo."],["Heute ___ ich zu Hause.","bleibe","ich bleibe|bleiben","Il verbo è al secondo posto, subito dopo heute."],["Er ___ bis neun Uhr.","schläft","schlaft|schlafen","schlafen cambia vocale: er schläft."],["Wir kaufen im Supermarkt ___.","ein","auf|mit","einkaufen è separabile."],["Du ___ zu viel.","arbeitest","arbeitst|arbeitet","Dopo -t si inserisce una e: du arbeitest."]]},
+{ id:"a1-7", t:"In città", tip:[
+ "«Andare» è <b>gehen</b> a piedi e <b>fahren</b> con un mezzo.",
+ "Con i mezzi si usa <b>mit</b> più il dativo: mit <b>dem</b> Bus, mit <b>der</b> U-Bahn.",
+ "Contrazioni: zu dem = <b>zum</b> (zum Bahnhof), zu der = <b>zur</b> (zur Schule)."],
+w:[["der Bahnhof","la stazione"],["die Straße","la strada"],["der Zug","il treno"],["das Auto","l'automobile"],["die Fahrkarte","il biglietto (di viaggio)"],["links","a sinistra"],["rechts","a destra"],["geradeaus","dritto"],["die Apotheke","la farmacia"],["das Krankenhaus","l'ospedale"]],
+s:[["Wo ist der Bahnhof?","Dov'è la stazione?"],["Gehen Sie geradeaus und dann links.","Vada dritto e poi a sinistra."],["Ich fahre mit dem Bus.","Vado in autobus."],["Eine Fahrkarte nach Berlin, bitte.","Un biglietto per Berlino, per favore."],["Der Zug hat zehn Minuten Verspätung.","Il treno ha dieci minuti di ritardo."]],
+g:[["Ich fahre mit ___ Zug.","dem","den|der","mit regge sempre il dativo: der Zug → dem Zug."],["Wie komme ich ___ Bahnhof?","zum","zur|nach","zu + dem = zum."],["Wir fahren ___ Berlin.","nach","zu|in","Con città e Paesi senza articolo si usa nach."],["Sie geht ___ Schule.","zur","zum|nach","Schule è femminile: zu + der = zur."],["Ich ___ mit dem Auto nach Wien.","fahre","gehe|laufe","Con un mezzo si usa fahren."]]},
+{ id:"a1-8", t:"Tempo libero e clima", tip:[
+ "I verbi modali mandano l'altro verbo <b>all'infinito in fondo</b>: Ich <b>kann</b> gut <b>schwimmen</b>.",
+ "können: ich kann, du kannst, er kann. wollen: ich will. müssen: ich muss.",
+ "«Mi piace fare» si dice con <b>gern</b>: Ich lese <b>gern</b>."],
+w:[["spielen","giocare"],["lesen","leggere"],["schwimmen","nuotare"],["das Buch","il libro"],["der Freund","l'amico"],["das Wetter","il tempo (meteo)"],["die Sonne","il sole"],["der Regen","la pioggia"],["kalt","freddo"],["warm","caldo"]],
+s:[["Ich spiele gern Fußball.","Mi piace giocare a calcio."],["Kannst du schwimmen?","Sai nuotare?"],["Heute scheint die Sonne.","Oggi splende il sole."],["Ich muss morgen arbeiten.","Domani devo lavorare."],["Im Winter ist es sehr kalt.","D'inverno fa molto freddo."]],
+g:[["Ich ___ gut kochen.","kann","kannst|können","ich kann: so, posso."],["Er will heute Fußball ___.","spielen","spielt|gespielt","Con un modale, il secondo verbo è all'infinito in fondo."],["Es ___ heute.","regnet","regnen|regne","Verbo impersonale: es regnet, piove."],["Ich lese ___ Bücher.","gern","gut|schön","gern esprime che qualcosa piace fare."],["Du ___ mehr schlafen.","musst","muss|müssen","du musst: devi."]]}
+],
+test:{ read:{ t:"Eine Nachricht von Lena", de:"Hallo Paolo! Ich bin jetzt in Bolzano. Meine Wohnung ist klein, aber sie hat einen Balkon. Am Montag beginnt mein Kurs. Ich fahre mit dem Bus zur Schule. Am Samstag habe ich frei. Möchtest du kommen? Wir können zusammen kochen. Der Zug kommt um halb elf. Tschüss, Lena",
+ q:[["Come va Lena a scuola?","In autobus","A piedi|In treno|In auto"],["Quando comincia il corso?","Lunedì","Sabato|Domenica|Martedì"],["A che ora arriva il treno?","Alle 10:30","Alle 11:30|Alle 11:00|Alle 10:00"]]},
+ listen:[["Entschuldigung, wo ist die Apotheke? Gehen Sie geradeaus und dann rechts.","Dove si trova la farmacia?","Dritto e poi a destra","Dritto e poi a sinistra|Subito a destra|Vicino alla stazione"],["Guten Tag! Ich möchte einen Kaffee und ein Brot mit Käse, bitte.","Che cosa ordina la persona?","Un caffè e pane con formaggio","Un tè e pane con formaggio|Un caffè e una mela|Un caffè e pane con carne"]],
+ g:[["___ du am Samstag Zeit?","Hast","Bist|Hat","du hast."],["Das ist Peter. ___ ist mein Bruder.","Er","Sie|Es","Peter è maschile."],["Morgen ___ wir nach München.","fahren","wir fahren|fahrt","Verbo al secondo posto."],["Ich habe ___ Auto.","kein","nicht|keinen","Auto è neutro: kein."],["Kannst du mir bitte ___?","helfen","hilfst|hilf","Dopo un modale, infinito in fondo."],["Er sieht ___ Mann.","den","der|dem","Accusativo maschile."]]}},
+
+{ id:"A2", from:"Bolzano", to:"Innsbruck", name:"Elementare", can:"Racconti il passato, descrivi la tua vita e te la cavi in negozi, viaggi e dal medico.",
+units:[
+{ id:"a2-1", t:"Raccontare il passato", tip:[
+ "Il <b>Perfekt</b> è il passato della lingua parlata: haben o sein al secondo posto, participio <b>in fondo</b>: Ich <b>habe</b> Pizza <b>gegessen</b>.",
+ "<b>Sein</b> si usa con movimento verso una meta e cambi di stato (gehen, fahren, aufstehen), e con bleiben e sein. Quasi tutto il resto vuole haben.",
+ "Participio regolare: <b>ge-…-t</b> (gemacht). Quelli irregolari finiscono in <b>-en</b> (gesehen) e vanno imparati."],
+w:[["gestern","ieri"],["letzte Woche","la settimana scorsa"],["sehen","vedere"],["schreiben","scrivere"],["vergessen","dimenticare"],["bleiben","restare"],["besuchen","visitare, andare a trovare"],["finden","trovare"],["schon","già"],["noch nicht","non ancora"]],
+s:[["Ich habe gestern einen Film gesehen.","Ieri ho visto un film."],["Wir sind nach Hause gegangen.","Siamo andati a casa."],["Hast du schon gegessen?","Hai già mangiato?"],["Ich habe meinen Schlüssel vergessen.","Ho dimenticato la mia chiave."],["Sie ist zwei Wochen geblieben.","È rimasta due settimane."]],
+g:[["Ich ___ nach Wien gefahren.","bin","habe|war","Movimento verso una meta: sein."],["Er hat einen Brief ___.","geschrieben","geschreibt|schreiben","schreiben → geschrieben."],["Wir ___ viel gelacht.","haben","sind|hat","lachen vuole haben."],["Hast du die Musik ___?","gehört","hören|gehören","hören → gehört."],["Sie hat ihre Oma ___.","besucht","gebesucht|besuchen","I verbi con be- non prendono ge-."]]},
+{ id:"a2-2", t:"Negozi e vestiti", tip:[
+ "Il <b>dativo</b> indica «a chi»: der → <b>dem</b>, die → <b>der</b>, das → <b>dem</b>, plurale → <b>den</b> … -n.",
+ "Alcuni verbi vogliono il dativo: gefallen, helfen, passen, danken, gehören. Das Hemd gefällt <b>mir</b>.",
+ "Pronomi al dativo: mir, dir, ihm, ihr, uns, euch, ihnen/Ihnen."],
+w:[["das Hemd","la camicia"],["die Hose","i pantaloni"],["der Schuh","la scarpa"],["die Jacke","la giacca"],["das Kleid","il vestito (da donna)"],["billig","economico"],["teuer","caro, costoso"],["anprobieren","provare (un vestito)"],["bezahlen","pagare"],["das Geschäft","il negozio"]],
+s:[["Diese Hose ist mir zu groß.","Questi pantaloni mi sono troppo grandi."],["Kann ich das Hemd anprobieren?","Posso provare la camicia?"],["Die Schuhe gefallen mir sehr.","Le scarpe mi piacciono molto."],["Kann ich mit Karte bezahlen?","Posso pagare con la carta?"],["Wie viel kostet die Jacke?","Quanto costa la giacca?"]],
+g:[["Das Kleid gefällt ___.","mir","mich|ich","gefallen vuole il dativo."],["Ich schenke ___ Vater ein Buch.","meinem","meinen|mein","A chi? Dativo maschile: meinem."],["Die Jacke passt ___ gut.","dir","dich|du","passen vuole il dativo."],["Er hilft ___ Frau.","der","die|den","helfen vuole il dativo: die → der."],["Die Hose ist ___ teuer.","zu","so viel|viele","«Troppo» davanti ad aggettivo è zu."]]},
+{ id:"a2-3", t:"Dal medico", tip:[
+ "Per dire che cosa fa male: <b>Mir tut der Rücken weh</b>, oppure <b>Ich habe Rückenschmerzen</b>.",
+ "Il consiglio si dà con <b>sollte</b>: Sie sollten mehr schlafen.",
+ "Imperativo: du → <b>Trink</b> Tee! ihr → <b>Trinkt</b> Tee! Lei → <b>Trinken Sie</b> Tee!"],
+w:[["der Kopf","la testa"],["der Bauch","la pancia"],["der Rücken","la schiena"],["der Arzt","il medico"],["das Fieber","la febbre"],["die Schmerzen","i dolori"],["gesund","sano"],["krank","malato"],["die Erkältung","il raffreddore"],["der Termin","l'appuntamento (ufficiale)"]],
+s:[["Ich habe seit gestern Fieber.","Ho la febbre da ieri."],["Mir tut der Rücken weh.","Mi fa male la schiena."],["Ich brauche einen Termin beim Arzt.","Mi serve un appuntamento dal medico."],["Sie sollten mehr Wasser trinken.","Dovrebbe bere più acqua."],["Gute Besserung!","Guarisci presto!"]],
+g:[["Ich bin ___ drei Tagen krank.","seit","vor|für","Un'azione che dura ancora: seit + dativo."],["Mein Kopf ___ weh.","tut","macht|hat","Espressione fissa: wehtun."],["Du ___ zum Arzt gehen.","solltest","sollte|sollten","du solltest: dovresti."],["___ Sie bitte den Mund auf!","Machen","Macht|Mach","Imperativo di cortesia: verbo + Sie."],["Ich gehe ___ Arzt.","zum","nach|in den","Dalle persone si va con zu."]]},
+{ id:"a2-4", t:"La mia casa: dove e verso dove", tip:[
+ "Nove preposizioni (in, an, auf, über, unter, vor, hinter, neben, zwischen) reggono due casi.",
+ "<b>Wo?</b> (stato) → dativo: Das Buch liegt <b>auf dem Tisch</b>. <b>Wohin?</b> (movimento) → accusativo: Ich lege das Buch <b>auf den Tisch</b>.",
+ "Coppie di verbi: liegen/legen (stare/mettere in orizzontale), stehen/stellen (in verticale)."],
+w:[["der Schrank","l'armadio"],["der Teppich","il tappeto"],["die Wand","la parete"],["der Boden","il pavimento"],["der Garten","il giardino"],["die Miete","l'affitto"],["der Nachbar","il vicino di casa"],["umziehen","traslocare"],["hell","luminoso"],["ruhig","tranquillo"]],
+s:[["Das Bild hängt an der Wand.","Il quadro è appeso alla parete."],["Ich lege das Buch auf den Tisch.","Metto il libro sul tavolo."],["Wir ziehen nächsten Monat um.","Traslochiamo il mese prossimo."],["Die Miete ist zu hoch.","L'affitto è troppo alto."],["Meine Nachbarn sind sehr ruhig.","I miei vicini sono molto tranquilli."]],
+g:[["Die Katze schläft unter ___ Bett.","dem","das|den","Stato in luogo: dativo."],["Ich gehe in ___ Garten.","den","dem|der","Movimento: accusativo."],["Er stellt die Lampe neben ___ Sofa.","das","dem|der","Wohin? Accusativo neutro."],["Das Auto steht vor ___ Haus.","dem","das|den","Wo? Dativo."],["Ich ___ die Bücher in den Schrank.","stelle","stehe|liege","stellen = mettere in piedi (azione)."]]},
+{ id:"a2-5", t:"Viaggi e vacanze", tip:[
+ "La <b>secondaria</b> manda il verbo in fondo: Ich bleibe zu Hause, <b>weil</b> ich krank <b>bin</b>.",
+ "Funziona così anche con <b>dass</b> (che), <b>wenn</b> (se, quando) e <b>ob</b> (se, nelle domande indirette).",
+ "<b>denn</b>, <b>und</b>, <b>aber</b>, <b>oder</b> invece non cambiano l'ordine."],
+w:[["die Reise","il viaggio"],["der Urlaub","le ferie, la vacanza"],["der Koffer","la valigia"],["der Flughafen","l'aeroporto"],["das Meer","il mare"],["der Berg","la montagna"],["die Unterkunft","l'alloggio"],["buchen","prenotare"],["abfahren","partire (in treno o auto)"],["ankommen","arrivare"]],
+s:[["Ich bleibe zu Hause, weil ich krank bin.","Resto a casa perché sono malato."],["Ich glaube, dass der Zug pünktlich ist.","Credo che il treno sia puntuale."],["Wenn die Sonne scheint, gehen wir ans Meer.","Se c'è il sole, andiamo al mare."],["Haben Sie ein Zimmer frei?","Avete una camera libera?"],["Der Flug wurde leider verschoben.","Purtroppo il volo è stato rinviato."]],
+g:[["Ich lerne Deutsch, weil ich in Bern ___.","arbeite","ich arbeite|arbeiten","Con weil il verbo coniugato va in fondo."],["Er sagt, ___ er keine Zeit hat.","dass","das|ob","dass (congiunzione) ha due s."],["___ es regnet, bleiben wir hier.","Wenn","Wann|Ob","wann serve solo per le domande sul tempo."],["Weißt du, ___ der Zug pünktlich ist?","ob","wenn|dass","«Se» nella domanda indiretta è ob."],["Der Zug kommt um acht Uhr ___.","an","ab|auf","ankommen: arrivare."]]},
+{ id:"a2-6", t:"Lavoro e scuola", tip:[
+ "Il <b>Präteritum</b> di sein, haben e dei modali si usa anche parlando: ich <b>war</b>, ich <b>hatte</b>, ich <b>konnte</b>, ich <b>musste</b>, ich <b>wollte</b>.",
+ "«Quando» al passato: <b>als</b> per un fatto unico (Als ich Kind war), <b>wenn</b> per fatti ripetuti."],
+w:[["der Beruf","la professione"],["die Stelle","il posto di lavoro"],["der Chef","il capo"],["der Kollege","il collega"],["das Büro","l'ufficio"],["die Bewerbung","la candidatura"],["verdienen","guadagnare"],["die Ausbildung","la formazione professionale"],["die Prüfung","l'esame"],["fleißig","diligente"]],
+s:[["Als Kind wollte ich Pilot werden.","Da bambino volevo diventare pilota."],["Ich musste gestern lange arbeiten.","Ieri ho dovuto lavorare a lungo."],["Meine Kollegen sind sehr nett.","I miei colleghi sono molto gentili."],["Ich habe die Prüfung bestanden.","Ho superato l'esame."],["Ich suche eine neue Stelle.","Cerco un nuovo posto di lavoro."]],
+g:[["Gestern ___ ich keine Zeit.","hatte","habe|hätte","hatte: avevo."],["___ ich zehn war, zogen wir nach Köln.","Als","Wenn|Wann","Momento unico nel passato: als."],["Wir ___ gestern im Büro.","waren","sind|wären","waren: eravamo."],["Er ___ nicht kommen, er war krank.","konnte","könnte|kann","konnte = poteva; könnte = potrebbe."],["Sie arbeitet ___ Ärztin.","als","wie|für","La professione svolta si introduce con als."]]},
+{ id:"a2-7", t:"Confrontare e scegliere", tip:[
+ "Comparativo con <b>-er</b> più <b>als</b>: Berlin ist größ<b>er als</b> Rom. Uguaglianza: <b>so … wie</b>.",
+ "Superlativo: <b>am …-sten</b>: am schnellsten. Mai «più» con mehr: niente <i>mehr schön</i>.",
+ "Irregolari: gut → besser → am besten, viel → mehr → am meisten, gern → lieber → am liebsten."],
+w:[["schnell","veloce"],["langsam","lento"],["alt","vecchio"],["jung","giovane"],["einfach","semplice"],["schwierig","difficile"],["besser","meglio, migliore"],["lieber","più volentieri"],["der Unterschied","la differenza"],["wählen","scegliere"]],
+s:[["Der Zug ist schneller als der Bus.","Il treno è più veloce dell'autobus."],["Ich trinke lieber Tee als Kaffee.","Preferisco il tè al caffè."],["Mein Bruder ist so alt wie du.","Mio fratello ha la tua stessa età."],["Welches Buch gefällt dir am besten?","Quale libro ti piace di più?"],["Deutsch ist nicht so schwierig.","Il tedesco non è così difficile."]],
+g:[["Anna ist älter ___ Tom.","als","wie|dann","Dopo il comparativo: als."],["Er ist so groß ___ ich.","wie","als|dass","Uguaglianza: so … wie."],["Dieses Hotel ist ___.","teurer","mehr teuer|teuerer als","Comparativo con -er; teuer perde una e."],["Ich esse am ___ Pizza.","liebsten","gernsten|lieber","gern → lieber → am liebsten."],["Im Sommer sind die Tage ___.","länger","langer|mehr lang","lang prende l'Umlaut: länger."]]}
+],
+test:{ read:{ t:"Unser Urlaub", de:"Letzten Sommer sind wir nach Innsbruck gefahren. Eigentlich wollten wir ans Meer, aber mein Mann mag die Berge lieber. Wir haben in einer kleinen Pension gewohnt, die Zimmer waren hell und ruhig. Am dritten Tag hat es geregnet, deshalb haben wir ein Museum besucht. Leider habe ich dort meine Jacke vergessen. Zum Glück hat der Nachbar aus der Pension sie gefunden. Nächstes Jahr bleiben wir länger, weil eine Woche zu kurz war.",
+ q:[["Perché non sono andati al mare?","Il marito preferisce la montagna","Pioveva troppo|Costava troppo|Non c'erano camere libere"],["Che cosa è successo al museo?","Ha dimenticato la giacca","Ha perso il biglietto|Ha incontrato il vicino|Si è ammalata"],["Quanto è durata la vacanza?","Una settimana","Tre giorni|Due settimane|Un mese"]]},
+ listen:[["Praxis Doktor Weber, guten Tag. Sie möchten einen Termin? Am Dienstag geht es leider nicht, aber am Donnerstag um halb neun.","Quando è l'appuntamento?","Giovedì alle 8:30","Martedì alle 8:30|Giovedì alle 9:30|Martedì alle 9:00"],["Die Jacke gefällt mir gut, aber sie ist mir zu klein. Haben Sie sie auch eine Nummer größer?","Qual è il problema?","La giacca è troppo piccola","La giacca è troppo cara|La giacca non le piace|La giacca è troppo grande"]],
+ g:[["Ich habe ihm ___ Buch gegeben.","das","dem|den","Oggetto diretto: accusativo neutro."],["Er ist um sechs Uhr ___.","aufgestanden","aufgesteht|geaufstanden","Il ge- va tra prefisso e verbo."],["Weil er müde ___, geht er ins Bett.","ist","er ist|sein","Verbo in fondo alla secondaria."],["Das Geschenk ist für ___.","dich","dir|du","für regge l'accusativo."],["Die Lampe hängt über ___ Tisch.","dem","den|der","Wo? Dativo."],["Das ist der ___ Film des Jahres.","beste","bester|am besten","Articolo + superlativo: der beste."]]}}
+];
+</script>
+<script>
+// Contenuti B1 e B2 (stesso formato di content-a.js)
+window.LEVELS.push(
+{ id:"B1", from:"Innsbruck", to:"Monaco", name:"Intermedio", can:"Racconti esperienze e progetti, spieghi le tue opinioni e capisci i punti principali di un testo chiaro.",
+units:[
+{ id:"b1-1", t:"Persone e carattere", tip:[
+ "La <b>relativa</b>: il pronome prende genere e numero dal nome, il caso dalla sua funzione. Der Mann, <b>der</b> dort steht. Der Mann, <b>den</b> ich kenne. Der Mann, <b>dem</b> ich helfe.",
+ "Il verbo va in fondo e davanti al pronome c'è sempre la virgola.",
+ "Le preposizioni stanno davanti: die Freundin, <b>mit der</b> ich reise."],
+w:[["zuverlässig","affidabile"],["neugierig","curioso"],["ehrlich","sincero"],["geduldig","paziente"],["faul","pigro"],["die Eigenschaft","la caratteristica, la qualità"],["das Vertrauen","la fiducia"],["sich streiten","litigare"],["kennenlernen","fare la conoscenza di"],["die Beziehung","la relazione"]],
+s:[["Das ist die Frau, die nebenan wohnt.","È la donna che abita qui accanto."],["Der Film, den wir gesehen haben, war langweilig.","Il film che abbiamo visto era noioso."],["Ich habe ihn im Urlaub kennengelernt.","L'ho conosciuto in vacanza."],["Sie ist der ehrlichste Mensch, den ich kenne.","È la persona più sincera che conosco."],["Wir haben uns lange gestritten.","Abbiamo litigato a lungo."]],
+g:[["Der Kollege, ___ ich helfe, ist neu.","dem","den|der","helfen vuole il dativo."],["Das Buch, ___ hier liegt, gehört mir.","das","dass|der","Pronome relativo neutro: das, con una s."],["Die Freunde, mit ___ ich reise, kommen aus Bonn.","denen","den|die","Dativo plurale del relativo: denen."],["Der Mann, ___ du siehst, ist mein Chef.","den","der|dem","Oggetto diretto nella relativa: den."],["Ich interessiere ___ für Kunst.","mich","mir|sich","Riflessivo all'accusativo: ich … mich."]]},
+{ id:"b1-2", t:"Desideri e possibilità", tip:[
+ "Il <b>Konjunktiv II</b> esprime ipotesi e cortesia: ich <b>hätte</b>, ich <b>wäre</b>, ich <b>könnte</b>; con gli altri verbi <b>würde</b> + infinito.",
+ "Periodo ipotetico: Wenn ich Zeit <b>hätte</b>, <b>würde</b> ich mehr <b>lesen</b>. Dopo la secondaria iniziale il verbo principale viene subito.",
+ "Dopo wenn si preferisce hätte/wäre a «würde haben/sein»."],
+w:[["der Wunsch","il desiderio"],["der Traum","il sogno"],["die Zukunft","il futuro"],["die Gelegenheit","l'occasione"],["versuchen","tentare, provare a"],["hoffen","sperare"],["sich vorstellen","immaginarsi"],["entscheiden","decidere"],["vielleicht","forse"],["wahrscheinlich","probabilmente"]],
+s:[["Wenn ich Zeit hätte, würde ich mehr lesen.","Se avessi tempo, leggerei di più."],["Könnten Sie mir bitte helfen?","Potrebbe aiutarmi, per favore?"],["Ich hätte gern ein Glas Wein.","Vorrei un bicchiere di vino."],["An deiner Stelle würde ich warten.","Al posto tuo aspetterei."],["Ich hoffe, dass wir uns bald wiedersehen.","Spero che ci rivediamo presto."]],
+g:[["Wenn ich reich ___, würde ich reisen.","wäre","war|würde","Ipotesi con sein: wäre."],["Was ___ du an meiner Stelle machen?","würdest","wirst|wurdest","Condizionale: würdest + infinito."],["Wenn er mehr Geld ___, würde er umziehen.","hätte","hatte|haben würde","Con l'Umlaut è ipotesi: hätte."],["Ich versuche, pünktlich ___.","zu sein","sein|zu bin","versuchen + zu + infinito."],["___ Sie mir das Salz geben?","Könnten","Konnten|Können würden","Richiesta cortese: könnten."]]},
+{ id:"b1-3", t:"Media e notizie", tip:[
+ "Il <b>passivo</b> si forma con <b>werden</b> + participio: Das Haus <b>wird gebaut</b>. Al passato: <b>wurde gebaut</b>.",
+ "L'agente si introduce con <b>von</b> + dativo: von der Polizei.",
+ "Con un modale: Das <b>muss</b> heute <b>gemacht werden</b>."],
+w:[["die Nachricht","la notizia, il messaggio"],["die Zeitung","il giornale"],["die Sendung","la trasmissione"],["berichten","riferire, fare un servizio"],["veröffentlichen","pubblicare"],["die Meinung","l'opinione"],["die Werbung","la pubblicità"],["das Netz","la rete"],["aktuell","attuale"],["behaupten","sostenere, affermare"]],
+s:[["Die Brücke wurde im Jahr 1900 gebaut.","Il ponte fu costruito nel 1900."],["Der Artikel wird morgen veröffentlicht.","L'articolo viene pubblicato domani."],["Meiner Meinung nach ist das falsch.","Secondo me è sbagliato."],["Das muss sofort erledigt werden.","Questo va sbrigato subito."],["In der Zeitung steht nichts darüber.","Sul giornale non c'è scritto niente in proposito."]],
+g:[["Das Brot ___ hier gebacken.","wird","hat|werdet","Passivo presente: wird + participio."],["Das Museum ___ 1985 eröffnet.","wurde","würde|war","Passivo passato: wurde, senza Umlaut."],["Er wurde ___ der Polizei gefragt.","von","durch die|bei","Agente: von + dativo."],["Die Rechnung muss bezahlt ___.","werden","sein werden|worden","Modale + participio + werden."],["Die Zahlen sind von heute, also ganz ___.","aktuell","eventuell|damals","aktuell = attuale, aggiornato. eventuell = eventualmente."]]},
+{ id:"b1-4", t:"Ambiente e natura", tip:[
+ "<b>Um … zu</b> esprime lo scopo con lo stesso soggetto; se i soggetti sono diversi si usa <b>damit</b>.",
+ "<b>Obwohl</b> = sebbene (verbo in fondo). <b>Trotzdem</b> = ciononostante (verbo subito dopo).",
+ "<b>Deshalb</b> = perciò, e anche qui il verbo viene subito dopo."],
+w:[["die Umwelt","l'ambiente"],["der Müll","la spazzatura"],["schützen","proteggere"],["die Luft","l'aria"],["der Wald","il bosco"],["das Klima","il clima"],["verschmutzen","inquinare"],["sparen","risparmiare"],["die Lösung","la soluzione"],["erneuerbar","rinnovabile"]],
+s:[["Ich fahre Rad, um die Umwelt zu schützen.","Vado in bici per proteggere l'ambiente."],["Obwohl es regnet, gehen wir spazieren.","Anche se piove, andiamo a passeggio."],["Es war kalt, trotzdem haben wir gebadet.","Faceva freddo, ciononostante abbiamo fatto il bagno."],["Wir sollten weniger Wasser verbrauchen.","Dovremmo consumare meno acqua."],["Der Müll wird bei uns getrennt.","Da noi i rifiuti vengono differenziati."]],
+g:[["Ich spare, ___ ein Rad zu kaufen.","um","für|damit","Scopo, stesso soggetto: um … zu."],["Ich erkläre es dir, ___ du es verstehst.","damit","um|dass","Soggetti diversi: damit."],["___ er krank ist, arbeitet er.","Obwohl","Trotzdem|Trotz","obwohl introduce una secondaria."],["Es ist spät, deshalb ___ ich jetzt.","gehe","ich gehe|gehen","deshalb occupa il primo posto: poi il verbo."],["Trotz ___ Regens gehen wir raus.","des","dem Regen|der","trotz regge il genitivo."]]},
+{ id:"b1-5", t:"Racconti e ricordi", tip:[
+ "Il <b>Präteritum</b> è il tempo dei testi scritti: ich ging, ich kam, ich sah, ich machte.",
+ "Il <b>Plusquamperfekt</b> indica ciò che era successo prima: Ich <b>hatte</b> schon <b>gegessen</b>, als er kam.",
+ "Congiunzioni di tempo: <b>bevor</b> (prima che), <b>nachdem</b> (dopo che), <b>während</b> (mentre), <b>seitdem</b> (da quando), <b>bis</b> (finché)."],
+w:[["die Erinnerung","il ricordo"],["die Kindheit","l'infanzia"],["erleben","vivere (un'esperienza)"],["plötzlich","all'improvviso"],["die Geschichte","la storia"],["passieren","succedere"],["damals","allora, a quel tempo"],["schließlich","infine"],["aufwachsen","crescere (diventare grandi)"],["verlassen","lasciare, abbandonare"]],
+s:[["Nachdem wir gegessen hatten, gingen wir spazieren.","Dopo aver mangiato, andammo a passeggio."],["Ich bin auf dem Land aufgewachsen.","Sono cresciuto in campagna."],["Bevor du gehst, ruf mich bitte an.","Prima di andare, chiamami, per favore."],["Plötzlich klingelte das Telefon.","All'improvviso squillò il telefono."],["Ich erinnere mich gern an diese Zeit.","Ricordo volentieri quel periodo."]],
+g:[["Als ich ankam, ___ der Zug schon abgefahren.","war","hatte|ist","Trapassato con abfahren: war abgefahren."],["Er ___ nach Hause und schlief sofort ein.","ging","gehte|gegangen","gehen → ging."],["Nachdem sie gegessen ___, ging sie ins Bett.","hatte","hat|war","L'azione precedente va al trapassato."],["___ ich koche, hört er Musik.","Während","Bevor|Bis","Azioni contemporanee: während."],["Ich erinnere mich ___ meinen Lehrer.","an","auf|über","sich erinnern an + accusativo."]]},
+{ id:"b1-6", t:"Uffici e vita quotidiana", tip:[
+ "Finali dell'aggettivo dopo <b>ein</b>: ein neu<b>er</b> Pass, eine neu<b>e</b> Karte, ein neu<b>es</b> Formular. Dopo <b>der/die/das</b> al nominativo: sempre <b>-e</b>.",
+ "Al dativo, dopo qualunque articolo: sempre <b>-en</b>: mit dem neu<b>en</b> Pass.",
+ "Molti verbi hanno una preposizione fissa: warten <b>auf</b>, denken <b>an</b>, sich kümmern <b>um</b>. Per le cose: wor<b>auf</b>? dar<b>auf</b>."],
+w:[["der Antrag","la domanda (ufficiale)"],["das Formular","il modulo"],["die Unterschrift","la firma"],["ausfüllen","compilare"],["die Behörde","l'autorità, l'ufficio pubblico"],["gültig","valido"],["der Vertrag","il contratto"],["kündigen","disdire, licenziarsi"],["die Versicherung","l'assicurazione"],["sich anmelden","iscriversi, registrarsi"]],
+s:[["Bitte füllen Sie dieses Formular aus.","Compili questo modulo, per favore."],["Mein Ausweis ist nicht mehr gültig.","Il mio documento non è più valido."],["Ich warte seit Wochen auf eine Antwort.","Aspetto una risposta da settimane."],["Ich möchte meinen Vertrag kündigen.","Vorrei disdire il mio contratto."],["Worum geht es in diesem Brief?","Di che cosa tratta questa lettera?"]],
+g:[["Ich brauche einen ___ Pass.","neuen","neuer|neue","Accusativo maschile: -en."],["Das ist ein ___ Vertrag.","guter","gute|guten","Dopo ein, nominativo maschile: -er."],["___ wartest du? – Auf den Bus.","Worauf","Auf was für|Woran","warten auf → worauf."],["Sie kümmert sich ___ die Kinder.","um","für|an","sich kümmern um + accusativo."],["Mit der ___ Karte geht es nicht.","alten","alte|alter","Dativo con articolo: -en."]]}
+],
+test:{ read:{ t:"Weniger ist mehr", de:"Vor zwei Jahren hat Jonas sein Auto verkauft. Damals hielten ihn seine Freunde für verrückt, denn er wohnt am Stadtrand und die Busse fahren dort nur selten. Trotzdem hat er die Entscheidung nie bereut. Heute fährt er mit dem Rad zur Arbeit, obwohl er dafür fast eine Stunde braucht. Das gesparte Geld legt er zur Seite, um im nächsten Jahr eine längere Reise zu machen. Nur im Winter, sagt er, würde er sich manchmal ein warmes Auto wünschen.",
+ q:[["Che cosa pensavano gli amici della scelta?","Che fosse una pazzia","Che fosse coraggiosa|Che fosse ecologica|Che fosse troppo tardi"],["Perché Jonas mette da parte i soldi?","Per fare un viaggio","Per comprare una bici|Per comprare un'auto|Per trasferirsi in centro"],["Che cosa si dice dell'inverno?","A volte vorrebbe un'auto calda","Prende sempre il bus|Resta a casa|Impiega più di due ore"],["Come giudica oggi la sua decisione?","Non se n'è mai pentito","Se n'è pentito|È indeciso|La cambierà presto"]]},
+ listen:[["Achtung am Gleis sieben: Der Zug nach München fällt heute wegen eines technischen Problems aus. Bitte nehmen Sie den Zug um vierzehn Uhr zehn von Gleis drei.","Che cosa devono fare i passeggeri?","Prendere un altro treno dal binario 3","Aspettare al binario 7|Prendere l'autobus|Tornare domani"],["Eigentlich wollte ich am Kurs teilnehmen, aber die Anmeldung war schon geschlossen. Deshalb muss ich bis zum Herbst warten.","Perché la persona non partecipa al corso?","Le iscrizioni erano chiuse","Il corso costa troppo|Non ha tempo|Il corso è troppo difficile"]],
+ g:[["Das Haus, in ___ ich wohne, ist alt.","dem","das|den","Stato in luogo: dativo del relativo neutro."],["Wenn ich du ___, würde ich gehen.","wäre","bin|würde","Ipotesi: wäre."],["Die Straße ___ gerade repariert.","wird","ist|hat","Passivo presente."],["Er ging weg, ___ etwas zu sagen.","ohne","ohne dass|statt dass","ohne … zu = senza."],["Ich freue mich ___ den Urlaub nächste Woche.","auf","über|an","Per il futuro: sich freuen auf."],["Je mehr ich lerne, ___ besser verstehe ich.","desto","so|als","je … desto = quanto più … tanto più."]]}},
+
+{ id:"B2", from:"Monaco", to:"Norimberga", name:"Intermedio superiore", can:"Discuti con scioltezza, argomenti pro e contro e capisci testi complessi su temi concreti e astratti.",
+units:[
+{ id:"b2-1", t:"Lavoro e carriera", tip:[
+ "Congiunzioni doppie: <b>sowohl … als auch</b> (sia … sia), <b>entweder … oder</b> (o … o), <b>weder … noch</b> (né … né), <b>zwar … aber</b> (è vero che … ma), <b>nicht nur … sondern auch</b>.",
+ "<b>Sondern</b> corregge una negazione: nicht rot, sondern blau. <b>Aber</b> aggiunge un contrasto."],
+w:[["die Herausforderung","la sfida"],["die Verantwortung","la responsabilità"],["die Fähigkeit","la capacità"],["der Bewerber","il candidato"],["das Gehalt","lo stipendio"],["die Besprechung","la riunione"],["die Beförderung","la promozione"],["sich weiterbilden","aggiornarsi, formarsi"],["selbstständig","autonomo"],["leisten","realizzare, rendere"]],
+s:[["Sie spricht sowohl Deutsch als auch Englisch.","Parla sia tedesco sia inglese."],["Ich habe weder Zeit noch Geld.","Non ho né tempo né soldi."],["Diese Aufgabe ist eine echte Herausforderung.","Questo compito è una vera sfida."],["Er übernimmt gern Verantwortung.","Si assume volentieri responsabilità."],["Die Stelle ist zwar gut bezahlt, aber stressig.","Il posto è sì ben pagato, ma stressante."]],
+g:[["Er ist weder pünktlich ___ zuverlässig.","noch","oder|auch","weder … noch."],["Sie kommt nicht aus Bonn, ___ aus Köln.","sondern","aber|oder","Correzione di una negazione: sondern."],["Entweder du kommst mit, ___ du bleibst hier.","oder","noch|sondern","entweder … oder."],["Die Arbeit ist ___ interessant, aber anstrengend.","zwar","weder|sowohl","zwar … aber."],["Er bewirbt sich ___ eine Stelle.","um","für|auf der","sich bewerben um + accusativo."]]},
+{ id:"b2-2", t:"Società e politica", tip:[
+ "Il <b>genitivo</b> esprime appartenenza: die Meinung <b>des</b> Volk<b>es</b>, die Rolle <b>der</b> Frau.",
+ "Reggono il genitivo: <b>wegen</b>, <b>trotz</b>, <b>während</b>, <b>statt</b>, <b>aufgrund</b>, <b>innerhalb</b>.",
+ "Il relativo al genitivo è <b>dessen</b> (m., n.) e <b>deren</b> (f., pl.): der Autor, dessen Buch ich lese."],
+w:[["die Gesellschaft","la società"],["die Regierung","il governo"],["das Gesetz","la legge"],["die Wahl","l'elezione, la scelta"],["der Bürger","il cittadino"],["die Freiheit","la libertà"],["die Gerechtigkeit","la giustizia"],["fordern","esigere, rivendicare"],["ablehnen","rifiutare, respingere"],["die Mehrheit","la maggioranza"]],
+s:[["Die Mehrheit der Bürger lehnt das Gesetz ab.","La maggioranza dei cittadini respinge la legge."],["Wegen des Streiks fahren keine Züge.","A causa dello sciopero non circolano treni."],["Das ist der Autor, dessen Buch ich gerade lese.","È l'autore di cui sto leggendo il libro."],["Die Regierung hat neue Maßnahmen beschlossen.","Il governo ha deciso nuove misure."],["Freiheit bedeutet auch Verantwortung.","Libertà significa anche responsabilità."]],
+g:[["Aufgrund ___ Wetters fällt das Spiel aus.","des","dem|den","aufgrund regge il genitivo."],["Die Frau, ___ Sohn hier arbeitet, ist krank.","deren","dessen|die","Femminile al genitivo: deren."],["Während ___ Sitzung war es still.","der","die|den","während + genitivo femminile."],["Die Rolle ___ Staates ist umstritten.","des","der|dem","Genitivo maschile: des Staates."],["Statt ___ Briefes schickte er eine Mail.","eines","einem Brief|einen","statt + genitivo."]]},
+{ id:"b2-3", t:"Scienza e tecnica", tip:[
+ "Alternative al passivo: <b>man</b> (Man kann das reparieren), <b>sich lassen</b> (Das lässt sich reparieren), <b>sein + zu</b> (Das ist zu reparieren), aggettivi in <b>-bar</b> (reparierbar).",
+ "<b>Sein + zu</b> può significare «si può» o «si deve»: lo dice il contesto."],
+w:[["die Forschung","la ricerca"],["die Entwicklung","lo sviluppo"],["der Wissenschaftler","lo scienziato"],["das Gerät","l'apparecchio"],["die Erfindung","l'invenzione"],["beweisen","dimostrare"],["der Zusammenhang","la correlazione, il nesso"],["das Ergebnis","il risultato"],["untersuchen","esaminare"],["die Auswirkung","la conseguenza, l'effetto"]],
+s:[["Das Problem lässt sich leicht lösen.","Il problema si risolve facilmente."],["Die Ergebnisse sind noch zu überprüfen.","I risultati sono ancora da verificare."],["Diese Erfindung hat unser Leben verändert.","Questa invenzione ha cambiato la nostra vita."],["Der Zusammenhang wurde nie bewiesen.","Il nesso non è mai stato dimostrato."],["Man kann die Auswirkungen kaum einschätzen.","Gli effetti si possono a malapena valutare."]],
+g:[["Das Gerät ___ sich nicht reparieren.","lässt","kann|wird","sich lassen + infinito = si può fare."],["Die Regeln sind unbedingt ___.","zu beachten","beachten|zu beachtet","sein + zu + infinito."],["Dieses Wasser ist nicht ___.","trinkbar","trinkend|getrunken","-bar indica possibilità."],["Der Versuch ist ___ worden.","wiederholt","wiederholen|geworden wiederholt","Passivo Perfekt: ist + participio + worden."],["Er forscht, ___ die Krankheit besser zu verstehen.","um","damit|für","um … zu per lo scopo."]]},
+{ id:"b2-4", t:"Arte e cultura", tip:[
+ "Il <b>participio come aggettivo</b>: Partizip I (azione in corso) das <b>weinende</b> Kind; Partizip II (azione conclusa) das <b>gestohlene</b> Bild.",
+ "Prendono le normali finali e possono portarsi dietro altri elementi: das <b>vor Jahren gestohlene</b> Bild."],
+w:[["das Gemälde","il dipinto"],["die Ausstellung","la mostra"],["der Künstler","l'artista"],["die Bühne","il palcoscenico"],["beeindruckend","impressionante"],["die Handlung","la trama"],["der Schriftsteller","lo scrittore"],["das Werk","l'opera"],["die Aufführung","la rappresentazione"],["berühmt","famoso"]],
+s:[["Das gestohlene Gemälde wurde wiedergefunden.","Il dipinto rubato è stato ritrovato."],["Die Handlung des Romans ist kompliziert.","La trama del romanzo è complicata."],["Die Aufführung hat mich tief beeindruckt.","La rappresentazione mi ha colpito profondamente."],["Der Künstler lebte lange in Italien.","L'artista visse a lungo in Italia."],["Die Ausstellung ist bis Ende Mai geöffnet.","La mostra è aperta fino a fine maggio."]],
+g:[["Das ___ Kind lief zur Mutter.","weinende","geweinte|weinend","Azione in corso: Partizip I con finale -e."],["Die ___ Bilder hängen im Saal.","gekauften","kaufenden|gekaufte","Azione conclusa: Partizip II, plurale -en."],["Er steht vor dem ___ Haus.","brennenden","brennende|gebrannten","In fiamme ora: Partizip I, dativo -en."],["Das Stück handelt ___ einer Reise.","von","über|um","handeln von: trattare di."],["Sie gilt ___ große Künstlerin.","als","wie|für","gelten als: essere considerato."]]},
+{ id:"b2-5", t:"Salute e psiche", tip:[
+ "Il Konjunktiv II passato: <b>hätte/wäre</b> + participio: Ich <b>hätte</b> dich <b>angerufen</b>. Wenn ich das <b>gewusst hätte</b>!",
+ "Con un modale c'è il doppio infinito: Du <b>hättest</b> mich <b>fragen sollen</b> (avresti dovuto chiedermelo)."],
+w:[["die Ernährung","l'alimentazione"],["der Stress","lo stress"],["sich erholen","riprendersi, riposarsi"],["die Behandlung","la cura, il trattamento"],["vermeiden","evitare"],["die Sucht","la dipendenza"],["das Verhalten","il comportamento"],["ausgeglichen","equilibrato"],["die Gewohnheit","l'abitudine"],["leiden","soffrire"]],
+s:[["Wenn ich das gewusst hätte, wäre ich gekommen.","Se l'avessi saputo, sarei venuto."],["Du hättest mich fragen sollen.","Avresti dovuto chiedermelo."],["Viele Menschen leiden unter Stress.","Molte persone soffrono di stress."],["Er hat sich schnell von der Operation erholt.","Si è ripreso in fretta dall'operazione."],["Schlechte Gewohnheiten sind schwer zu ändern.","Le cattive abitudini sono difficili da cambiare."]],
+g:[["Wenn du angerufen ___, hätte ich dich abgeholt.","hättest","hattest|würdest","Ipotesi nel passato: hättest."],["Ich ___ gern mitgekommen.","wäre","hätte|würde","mitkommen vuole sein: wäre."],["Er hätte früher kommen ___.","sollen","gesollt|sollte","Doppio infinito con i modali."],["Fast ___ ich den Zug verpasst.","hätte","wäre|würde","fast + Konjunktiv II passato: per poco non."],["Sie leidet ___ Kopfschmerzen.","unter","von|für","leiden unter + dativo."]]},
+{ id:"b2-6", t:"Argomentare", tip:[
+ "Per strutturare: <b>einerseits … andererseits</b> (da un lato … dall'altro), <b>außerdem</b> (inoltre), <b>dennoch</b> (tuttavia), <b>folglich</b> (di conseguenza), <b>allerdings</b> (però).",
+ "<b>Indem</b> dice in che modo: Man lernt, <b>indem</b> man übt. <b>Sodass</b> esprime la conseguenza. <b>Es sei denn</b> = a meno che."],
+w:[["der Vorteil","il vantaggio"],["der Nachteil","lo svantaggio"],["überzeugen","convincere"],["die Voraussetzung","il presupposto"],["zustimmen","essere d'accordo"],["widersprechen","contraddire"],["allerdings","però, tuttavia"],["außerdem","inoltre"],["der Zweifel","il dubbio"],["berücksichtigen","tenere conto di"]],
+s:[["Man lernt eine Sprache, indem man sie spricht.","Una lingua si impara parlandola."],["Da muss ich Ihnen leider widersprechen.","Su questo purtroppo devo contraddirla."],["Dieser Vorschlag hat mehrere Vorteile.","Questa proposta ha diversi vantaggi."],["Ich stimme dir in diesem Punkt zu.","Su questo punto sono d'accordo con te."],["Es besteht kein Zweifel daran.","Non c'è dubbio al riguardo."]],
+g:[["Einerseits ist es teuer, ___ lohnt es sich.","andererseits","anderseitig|außerdem","einerseits … andererseits."],["Er spart Geld, ___ er zu Fuß geht.","indem","damit|sodass","Il modo: indem."],["Es war so laut, ___ ich nichts verstand.","dass","damit|weil","so … dass: conseguenza."],["Ich stimme ___ zu.","dir","dich|du","zustimmen vuole il dativo."],["Wir gehen, es sei ___, es regnet.","denn","dann|dass","es sei denn = a meno che."]]}
+],
+test:{ read:{ t:"Homeoffice auf dem Prüfstand", de:"Kaum eine Entwicklung hat die Arbeitswelt so schnell verändert wie das Homeoffice. Befürworter verweisen auf die gewonnene Zeit und die höhere Zufriedenheit vieler Beschäftigter. Kritiker hingegen befürchten, dass der spontane Austausch unter Kollegen verloren gehe. Aktuelle Untersuchungen zeichnen ein gemischtes Bild: Zwar lassen sich konzentrierte Aufgaben zu Hause oft besser erledigen, doch gemeinsame Projekte leiden, sofern klare Absprachen fehlen. Viele Unternehmen setzen deshalb auf Mischformen. Entscheidend sei letztlich nicht der Ort, so eine Expertin, sondern das Vertrauen zwischen Führung und Team.",
+ q:[["Che cosa temono i critici?","La perdita dello scambio spontaneo","Costi più alti|Meno soddisfazione|Orari più lunghi"],["Quando ne risentono i progetti comuni?","Quando mancano accordi chiari","Quando si lavora da soli|Quando il team è grande|Quando cambia la direzione"],["Che cosa conta di più secondo l'esperta?","La fiducia","Il luogo di lavoro|La tecnologia|Il controllo"],["Che cosa fanno molte aziende?","Scelgono soluzioni miste","Aboliscono il lavoro da casa|Chiudono gli uffici|Aspettano nuove ricerche"]]},
+ listen:[["Zwar steigen die Preise weiterhin, allerdings deutlich langsamer als im Vorjahr. Fachleute rechnen damit, dass sich die Lage bis zum Sommer entspannt.","Che cosa si dice dei prezzi?","Aumentano, ma più lentamente","Sono in calo|Aumentano più in fretta|Sono stabili"],["Hättest du mir früher Bescheid gesagt, hätte ich die Karten noch umtauschen können. Jetzt ist es leider zu spät.","Qual è la situazione?","I biglietti non si possono più cambiare","I biglietti sono stati cambiati|I biglietti sono andati persi|I biglietti sono arrivati tardi"]],
+ g:[["Das Buch, ___ Autor unbekannt ist, wurde ein Erfolg.","dessen","deren|das","Neutro al genitivo: dessen."],["Nach dem Essen ___ geraucht werden.","darf","ist|hat","Passivo con modale: darf … werden."],["Die ___ Daten sind geheim.","gespeicherten","speichernden|gespeicherte","Partizip II, plurale con articolo: -en."],["Innerhalb ___ Woche war alles fertig.","einer","eine|einem","innerhalb + genitivo femminile."],["Du hättest das nicht sagen ___.","dürfen","gedurft|darfst","Doppio infinito."],["Er tut so, als ___ er alles wüsste.","ob","wenn dass|dass","als ob + Konjunktiv II."]]}}
+);
+</script>
+<script>
+// Contenuti C1 e C2 (stesso formato di content-a.js)
+window.LEVELS.push(
+{ id:"C1", from:"Norimberga", to:"Lipsia", name:"Avanzato", can:"Ti esprimi in modo fluente e preciso nel lavoro e nello studio e cogli anche i significati impliciti.",
+units:[
+{ id:"c1-1", t:"Discorso riportato e stampa", tip:[
+ "Il <b>Konjunktiv I</b> riporta parole altrui senza prenderne la responsabilità: Er sagt, er <b>habe</b> keine Zeit. Sie <b>sei</b> krank. Er <b>komme</b> später.",
+ "Se la forma coincide con l'indicativo, si passa al Konjunktiv II: Sie sagen, sie <b>hätten</b> (non: haben) keine Zeit.",
+ "Al passato: er <b>habe</b> gesagt, sie <b>sei</b> gegangen."],
+w:[["die Aussage","l'affermazione, la dichiarazione"],["die Quelle","la fonte"],["angeblich","a quanto si dice, presunto"],["die Stellungnahme","la presa di posizione"],["bestreiten","contestare, negare"],["einräumen","ammettere"],["glaubwürdig","credibile"],["der Vorwurf","l'accusa, il rimprovero"],["erwähnen","menzionare"],["die Schlagzeile","il titolo di giornale"]],
+s:[["Der Minister sagte, er sei nicht informiert worden.","Il ministro disse di non essere stato informato."],["Sie behauptet, sie habe nichts davon gewusst.","Lei sostiene di non averne saputo nulla."],["Er bestreitet die Vorwürfe entschieden.","Nega le accuse con decisione."],["Laut Polizei besteht keine Gefahr mehr.","Secondo la polizia non c'è più pericolo."],["Die Quelle gilt als glaubwürdig.","La fonte è ritenuta credibile."]],
+g:[["Er sagt, er ___ krank.","sei","ist gewesen sei|seien","Konjunktiv I di sein: er sei."],["Sie erklärte, sie ___ das Buch gelesen.","habe","haben|sei","Discorso indiretto al passato: habe gelesen."],["Die Zeugen sagen, sie ___ nichts gesehen.","hätten","haben würden|sei","haben coincide con l'indicativo: si usa hätten."],["Er ___ sehr reich sein, heißt es.","soll","will|muss","sollen = si dice che."],["Sie ___ den Star getroffen haben, aber ich glaube ihr nicht.","will","soll|kann","wollen soggettivo = sostiene di."]]},
+{ id:"c1-2", t:"Stile nominale", tip:[
+ "I testi formali trasformano i verbi in nomi: Weil die Preise steigen → <b>wegen des Anstiegs der Preise</b>.",
+ "Corrispondenze: nachdem → <b>nach</b>, bevor → <b>vor</b>, weil → <b>wegen/aufgrund</b>, obwohl → <b>trotz</b>, um … zu → <b>zu/zwecks</b>, wenn → <b>bei</b>.",
+ "I verbi-funzione uniscono nome e verbo: eine Entscheidung <b>treffen</b>, in Frage <b>stellen</b>, zur Verfügung <b>stehen</b>."],
+w:[["die Maßnahme","la misura, il provvedimento"],["der Anstieg","l'aumento"],["der Rückgang","il calo"],["erheblich","considerevole"],["die Verfügung","la disposizione"],["der Bedarf","il fabbisogno"],["gewährleisten","garantire"],["die Einführung","l'introduzione"],["umfassend","esauriente, ampio"],["die Durchführung","lo svolgimento, l'esecuzione"]],
+s:[["Wir müssen heute eine Entscheidung treffen.","Oggi dobbiamo prendere una decisione."],["Ich stehe Ihnen jederzeit zur Verfügung.","Sono a Sua disposizione in ogni momento."],["Bei Bedarf können Sie uns anrufen.","In caso di necessità può chiamarci."],["Die Zahlen zeigen einen erheblichen Rückgang.","I dati mostrano un calo considerevole."],["Nach Abschluss der Arbeiten wird geprüft.","A lavori conclusi si effettua il controllo."]],
+g:[["Er hat eine wichtige Entscheidung ___.","getroffen","gemacht|genommen","eine Entscheidung treffen: non nehmen, come in italiano."],["Das ___ völlig außer Frage.","steht","stellt|ist gestellt","außer Frage stehen."],["___ Regen findet das Fest im Saal statt.","Bei","Mit|Wenn","bei = in caso di."],["Sie hat Kritik an dem Plan ___.","geübt","gemacht|getan","Kritik üben an + dativo."],["Trotz ___ Bemühungen scheiterte er.","großer","großen|große","Genitivo plurale senza articolo: -er."]]},
+{ id:"c1-3", t:"Modi di dire", tip:[
+ "I modi di dire non si traducono parola per parola: <b>Ich verstehe nur Bahnhof</b> = non capisco un'acca.",
+ "Le <b>particelle modali</b> danno il tono: <b>doch</b> (dai, invece sì), <b>mal</b> (un attimo), <b>ja</b> (come sai), <b>eben/halt</b> (è così e basta), <b>wohl</b> (probabilmente)."],
+w:[["die Daumen drücken","fare il tifo, incrociare le dita"],["ins Fettnäpfchen treten","fare una gaffe"],["jemanden auf den Arm nehmen","prendere in giro qualcuno"],["die Nase voll haben","averne abbastanza"],["Schwein haben","avere fortuna sfacciata"],["um den heißen Brei reden","girare intorno alla questione"],["den Faden verlieren","perdere il filo"],["ein Auge zudrücken","chiudere un occhio"],["auf dem Schlauch stehen","non arrivarci, essere in confusione"],["blaumachen","marinare, saltare il lavoro"]],
+s:[["Ich drücke dir die Daumen.","Incrocio le dita per te."],["Ich verstehe nur Bahnhof.","Non capisco un'acca."],["Willst du mich auf den Arm nehmen?","Mi stai prendendo in giro?"],["Das ist nicht mein Bier.","Non sono affari miei."],["Da hast du aber Schwein gehabt!","Hai avuto proprio una bella fortuna!"]],
+g:[["Komm ___ mal her!","doch","ja nicht|wohl","doch mal rende l'invito amichevole."],["Kommst du nicht mit? – ___, ich komme!","Doch","Ja|Nein","A una domanda negativa si risponde sì con doch."],["Er wird ___ im Stau stehen.","wohl","doch mal|halt mal","wohl esprime supposizione."],["Red nicht um den heißen ___!","Brei","Ofen|Kaffee","um den heißen Brei reden."],["Ich habe die ___ voll!","Nase","Hand|Mund","die Nase voll haben: averne abbastanza."]]},
+{ id:"c1-4", t:"Università e saggistica", tip:[
+ "Il <b>gruppo participiale esteso</b> sostituisce una relativa: die <b>in den letzten Jahren stark gestiegenen</b> Mieten. Si legge partendo da articolo e nome.",
+ "Il <b>Gerundivum</b>, zu + Partizip I, indica possibilità o obbligo: die <b>zu lösende</b> Aufgabe = il compito da risolvere."],
+w:[["die Abhandlung","il trattato, il saggio"],["die These","la tesi"],["veranschaulichen","illustrare, rendere chiaro"],["hinterfragen","mettere in discussione"],["widerlegen","confutare"],["die Erkenntnis","la conoscenza acquisita, la scoperta"],["der Ansatz","l'approccio"],["maßgeblich","determinante"],["nachvollziehbar","comprensibile, plausibile"],["schlussfolgern","dedurre, concludere"]],
+s:[["Die These lässt sich kaum widerlegen.","La tesi si può difficilmente confutare."],["Das Beispiel veranschaulicht den Zusammenhang.","L'esempio illustra il nesso."],["Die Autorin verfolgt einen neuen Ansatz.","L'autrice segue un nuovo approccio."],["Daraus lässt sich Folgendes schlussfolgern.","Da ciò si può dedurre quanto segue."],["Seine Argumente sind durchaus nachvollziehbar.","I suoi argomenti sono senz'altro plausibili."]],
+g:[["Die ___ Fragen sind komplex.","zu klärenden","geklärt|zu klären","zu + Partizip I + finale: da chiarire."],["Die stark ___ Mieten belasten viele.","gestiegenen","steigen|gestiegene","Partizip II con finale plurale -en."],["Der Text setzt sich ___ der Frage auseinander.","mit","von|über","sich auseinandersetzen mit."],["Die Studie beruht ___ Umfragen.","auf","an|von","beruhen auf + dativo."],["___ man die Kosten bedenkt, ist es sinnvoll.","Selbst wenn","Obschon dass|Trotz","selbst wenn = anche se."]]}
+],
+test:{ read:{ t:"Vom Wert der Langeweile", de:"Wer sich langweilt, gilt gemeinhin als unproduktiv. Dabei legen neuere psychologische Arbeiten nahe, dass gerade die als leer empfundenen Momente den Boden für Einfälle bereiten. Die Forscherin Klee räumt zwar ein, die Datenlage sei noch dünn, warnt jedoch davor, jede freie Minute mit dem Blick aufs Handy zu füllen. Wer dem Gehirn keinerlei Leerlauf gönne, beraube es der Möglichkeit, Erlebtes zu ordnen. Einen Freibrief für Müßiggang will sie damit freilich nicht ausstellen: Dauerhafte Unterforderung mache ebenso krank wie ständiger Stress.",
+ q:[["Qual è l'idea centrale del testo?","La noia può favorire le idee","La noia va sempre evitata|I telefoni rendono creativi|Lo stress è peggiore della noia"],["Che cosa ammette la ricercatrice?","Che i dati sono ancora pochi","Che i suoi metodi sono errati|Che usa troppo il telefono|Che la noia è inutile"],["Che cosa dice della sottostimolazione continua?","Fa male quanto lo stress costante","Aiuta a riordinare i ricordi|È innocua|È produttiva"],["Che cosa significa qui «Freibrief»?","Via libera","Lettera di dimissioni|Affrancatura gratuita|Certificato medico"]]},
+ listen:[["Der Konzern wies die Vorwürfe zurück. Man habe sich zu jedem Zeitpunkt an geltendes Recht gehalten, so eine Sprecherin.","Qual è la posizione dell'azienda?","Sostiene di aver rispettato la legge","Ammette le accuse|Non commenta|Annuncia nuove indagini"],["Ich will ja nichts sagen, aber wer ständig um den heißen Brei redet, darf sich nicht wundern, wenn ihm keiner mehr zuhört.","Che cosa critica chi parla?","Che qualcuno non va mai al punto","Che qualcuno parla a voce troppo alta|Che nessuno cucina|Che qualcuno interrompe sempre"]],
+ g:[["Er behauptete, er ___ nie dort gewesen.","sei","habe|ist gewesen","Discorso indiretto passato con sein."],["Das Angebot wird in Anspruch ___.","genommen","gestellt|gemacht","in Anspruch nehmen: usufruire di."],["Die Regel, ___ Einhaltung wir achten, ist alt.","auf deren","auf dessen|deren auf","achten auf + genitivo femminile: deren."],["Sie wird den Termin wohl vergessen ___.","haben","sein|hat","Supposizione sul passato: wird … haben."],["Er bedient sich ___ Tricks.","eines","einen|einem","sich bedienen regge il genitivo."],["Es bedarf ___ Prüfung.","einer genauen","eine genaue|einen genauen","bedürfen regge il genitivo."]]}},
+
+{ id:"C2", from:"Lipsia", to:"Berlino", name:"Padronanza", can:"Capisci praticamente tutto e ti esprimi con sfumature precise, anche su argomenti complessi.",
+units:[
+{ id:"c2-1", t:"Sfumature di significato", tip:[
+ "I prefissi cambiano il senso: <b>um</b>schreiben (riscrivere) è separabile, um<b>schrei</b>ben (parafrasare) è inseparabile. Decide l'accento.",
+ "Coppie da distinguere: <b>scheinbar</b> (solo in apparenza) e <b>anscheinend</b> (a quanto pare); <b>dasselbe</b> (proprio lo stesso) e <b>das Gleiche</b> (uno uguale)."],
+w:[["anscheinend","a quanto pare"],["scheinbar","solo in apparenza"],["der Hintergedanke","il secondo fine"],["mehrdeutig","ambiguo, polisemico"],["die Anspielung","l'allusione"],["verharmlosen","minimizzare"],["beschönigen","abbellire, edulcorare"],["die Nuance","la sfumatura"],["unverblümt","senza mezzi termini"],["zwiespältig","contrastante, ambivalente"]],
+s:[["Er hat seine Meinung unverblümt geäußert.","Ha espresso la sua opinione senza mezzi termini."],["Der Begriff ist bewusst mehrdeutig gewählt.","Il termine è scelto volutamente ambiguo."],["Man sollte die Lage nicht beschönigen.","Non si dovrebbe edulcorare la situazione."],["Ich habe dabei zwiespältige Gefühle.","Provo sentimenti contrastanti al riguardo."],["Ihre Anspielung blieb unbemerkt.","La sua allusione passò inosservata."]],
+g:[["Der Fahrer hat das Schild ___.","umgefahren","umfahrt|umgefahrt","úmfahren = travolgere, separabile: umgefahren."],["Wir haben den Stau ___.","umfahren","umgefahren|umzufahren","umfáhren = aggirare, inseparabile: senza ge-."],["Das Problem war nur ___ gelöst; bald kehrte es zurück.","scheinbar","anscheinend|offenbar","Solo in apparenza: scheinbar."],["Sie hat den Text frei ___.","übersetzt","übergesetzt|übersetzen","übersétzen = tradurre, inseparabile."],["Er ist nicht dumm, ___ gutgläubig.","allenfalls","jedenfalls nicht|keinesfalls","allenfalls = al massimo."]]},
+{ id:"c2-2", t:"Registro elevato", tip:[
+ "Lo stile elevato usa l'ipotetica senza wenn: <b>Hätte</b> er gefragt, … oppure <b>Sollten</b> Sie Fragen haben, …",
+ "Genitivi rari ma vivi: <b>angesichts</b> (di fronte a), <b>mangels</b> (in mancanza di), <b>ungeachtet</b> (nonostante), <b>kraft</b> (in virtù di).",
+ "Forme fisse al Konjunktiv I: <b>Es lebe</b> die Freiheit! Wie dem auch <b>sei</b>. <b>Koste</b> es, was es <b>wolle</b>."],
+w:[["angesichts","di fronte a, vista"],["mangels","in mancanza di"],["ungeachtet","nonostante, a prescindere da"],["obliegen","spettare, competere a"],["sich erübrigen","essere superfluo"],["die Obrigkeit","l'autorità, chi comanda"],["gedenken","commemorare, intendere"],["hinfällig","nullo, non più valido"],["die Befugnis","la facoltà, il potere (giuridico)"],["billigen","approvare"]],
+s:[["Sollten Sie Fragen haben, rufen Sie uns an.","Qualora avesse domande, ci chiami."],["Wie dem auch sei, wir müssen handeln.","Comunque sia, dobbiamo agire."],["Eine Antwort erübrigt sich.","Una risposta è superflua."],["Die Entscheidung obliegt dem Gericht.","La decisione spetta al tribunale."],["Damit ist der Vertrag hinfällig.","Con ciò il contratto decade."]],
+g:[["___ Beweisen wurde er freigesprochen.","Mangels","Wegen der|Laut des","mangels = in mancanza di; al plurale senza articolo usa il dativo."],["Angesichts ___ Lage schweigen wir.","der","die|dem","angesichts + genitivo femminile."],["___ er früher gekommen, hätte er sie getroffen.","Wäre","Hätte|Würde","Ipotetica senza wenn, kommen vuole sein."],["Wir gedenken ___ Opfer.","der","den|die","gedenken regge il genitivo."],["Koste es, was es ___!","wolle","will|wollte sein","Forma fissa al Konjunktiv I."]]},
+{ id:"c2-3", t:"Letteratura e ironia", tip:[
+ "I proverbi si citano spesso a metà: <b>Wer andern eine Grube gräbt …</b> (fällt selbst hinein), cioè chi la fa l'aspetti.",
+ "L'ironia tedesca ama l'attenuazione: <b>nicht gerade billig</b> = carissimo; <b>nicht ohne</b> = niente male, impegnativo.",
+ "In letteratura trovi ancora <b>ward</b> (wurde), <b>ob</b> + genitivo (a causa di) e il dativo in <b>-e</b>: im Grunde, zu Hause."],
+w:[["die Sehnsucht","la nostalgia, lo struggimento"],["der Weltschmerz","il dolore cosmico"],["die Schadenfreude","la gioia per le disgrazie altrui"],["das Gleichnis","la parabola, la similitudine"],["vergänglich","effimero, caduco"],["spöttisch","beffardo"],["der Hochmut","la superbia"],["die Muße","l'ozio creativo"],["innehalten","fermarsi un momento"],["das Gemüt","l'animo"]],
+s:[["Hochmut kommt vor dem Fall.","La superbia precede la caduta."],["Wer zuletzt lacht, lacht am besten.","Ride bene chi ride ultimo."],["Das Restaurant war nicht gerade billig.","Il ristorante non era proprio economico."],["Alles Schöne ist vergänglich.","Tutto ciò che è bello è effimero."],["Sie hielt inne und sah ihn spöttisch an.","Si fermò un momento e lo guardò beffarda."]],
+g:[["Wer andern eine Grube gräbt, fällt selbst ___.","hinein","heraus|hinab in","Proverbio: chi la fa l'aspetti."],["Der Apfel fällt nicht weit vom ___.","Stamm","Baum|Ast","Tale padre, tale figlio."],["Es ist noch kein ___ vom Himmel gefallen.","Meister","Engel|Lehrer","Nessuno nasce maestro."],["Man soll den Tag nicht vor dem ___ loben.","Abend","Morgen|Mittag","Non dire gatto se non ce l'hai nel sacco."],["Im ___ hat er recht.","Grunde","Gründe|Grundes","Dativo in -e nelle espressioni fisse: im Grunde."]]}
+],
+test:{ read:{ t:"Die Kunst des Weglassens", de:"Es gehört zu den hartnäckigsten Irrtümern über das Schreiben, Fülle mit Tiefe zu verwechseln. Mancher Autor häuft Beiwort auf Beiwort, als gelte es, dem Leser jede eigene Regung abzunehmen, und wundert sich sodann, dass dieser gähnend das Buch zuklappt. Dabei entfaltet gerade das Ungesagte jene Kraft, um derentwillen man Literatur überhaupt liest. Wohlgemerkt: Nicht jede Lücke ist ein Geheimnis; zuweilen fehlt schlicht der Gedanke. Den Unterschied zu erkennen, dürfte freilich weniger dem Handwerk als vielmehr dem Gehör obliegen.",
+ q:[["Quale errore critica l'autore?","Scambiare l'abbondanza per profondità","Scrivere testi troppo brevi|Copiare altri autori|Usare un lessico semplice"],["Che cosa dà forza alla letteratura?","Il non detto","Gli aggettivi|La trama|La tecnica"],["Che cosa significa la frase sulle lacune?","A volte manca semplicemente l'idea","Ogni lacuna nasconde un segreto|Le lacune vanno riempite|I lettori non le notano"],["A che cosa spetta riconoscere la differenza?","All'orecchio più che al mestiere","Al critico|Alla tecnica più che all'orecchio|Al lettore annoiato"]]},
+ listen:[["Dass er sich entschuldigt hat, ehrt ihn. Ob es ihm auch ernst damit war, steht freilich auf einem anderen Blatt.","Che cosa pensa chi parla delle scuse?","Dubita che fossero sincere","Le trova offensive|È certo che fossero sincere|Le aspetta ancora"],["Das Konzert war, sagen wir es so, nicht gerade eine Sternstunde. Immerhin waren die Sitze bequem.","Com'è stato il concerto?","Deludente","Memorabile|Troppo lungo|Annullato"]],
+ g:[["___ ich das geahnt, wäre ich geblieben.","Hätte","Wäre|Würde","Ipotetica senza wenn: hätte geahnt."],["Er wurde ___ Verrats angeklagt.","des","dem|wegen den","anklagen + genitivo."],["Ungeachtet ___ Warnungen fuhr er los.","aller","allen|alle","ungeachtet + genitivo plurale."],["Sie ist über jeden Zweifel ___.","erhaben","erhoben|gehoben","über jeden Zweifel erhaben: al di sopra di ogni dubbio."],["Das ist gehüpft wie ___.","gesprungen","gelaufen|gegangen","È la stessa cosa: se non è zuppa è pan bagnato."],["Es sei ___, er hat sich geirrt.","denn","dann|wenn","es sei denn = a meno che."]]}}
+);
+</script>
+<script>
+// Illustrazione di ogni tratta. p (0-1) è la posizione del treno.
+{
+const SKY=[["#ffb27d","#ffe6c4"],["#ff9f86","#ffdcc0"],["#7cc7dc","#e3f4ee"],["#8fd0e0","#fff0cf"],["#f7a58c","#ffe3bd"],["#ef8f86","#ffd2a4"]];
+const roof=(x,w,h,c="#fff1dd",r="#c9402c",b=176)=>`<path fill="${c}" d="M${x} ${b-h}h${w}v${h}h-${w}z"/><path fill="#0b2f36" opacity=".14" d="M${x+w*.6} ${b-h}h${w*.4}v${h}h-${w*.4}z"/><path fill="${r}" d="M${x-3} ${b-h}L${x+w/2} ${b-h-15}L${x+w+3} ${b-h}z"/>`;
+const wins=(x,y,n,s=11)=>Array.from({length:n},(_,i)=>`<path fill="#25505a" d="M${x+i*s} ${y}h5v8h-5z"/>`).join("");
+const LAND=[
+ // Verona: arena
+ `<path fill="#f3cfa4" d="M225 176v-44q55-20 110 0v44z"/><path fill="#d9a878" d="M296 126q22 2 39 6v44h-39z"/>${[0,1].map(r=>Array.from({length:8},(_,i)=>`<path fill="#7a4a3a" d="M${231+i*13} ${151+r*22}v-9q4-7 8 0v9z"/>`).join("")).join("")}${roof(350,24,32)}<path fill="#24564a" d="M206 176q-5-34 4-56q9 22 4 56zM384 176q-5-28 4-46q9 18 4 46z"/>`,
+ // Bolzano: campanile e case
+ `${roof(230,30,34,"#ffe2b0","#8a4a35")}${wins(236,152,2,13)}<path fill="#f6e4cc" d="M276 98h20v78h-20z"/><path fill="#d8bfa2" d="M288 98h8v78h-8z"/><path fill="#2f7d5e" d="M273 98L286 44L299 98z"/><path fill="#7a4a3a" d="M282 118v-10q4-6 8 0v10z"/>${roof(302,46,30,"#fff1dd","#8a4a35")}${wins(309,155,3,13)}${roof(352,28,40,"#f2b9a0","#8a4a35")}`,
+ // Innsbruck: case colorate e trampolino
+ `<path fill="none" stroke="#f4f1ea" stroke-width="7" stroke-linecap="round" d="M212 74q12 52 60 62"/><path fill="#f4f1ea" d="M206 66h13v72h-13z"/>${roof(252,28,50,"#f4c95e","#7b4a3b")}${wins(258,136,2,12)}${wins(258,154,2,12)}${roof(284,26,44,"#e88f7c","#7b4a3b")}${wins(289,142,2,11)}${roof(314,30,56,"#8fcab6","#7b4a3b")}${wins(320,130,2,13)}${wins(320,150,2,13)}${roof(348,28,46,"#fff1dd","#7b4a3b")}${wins(354,141,2,12)}`,
+ // Monaco: Frauenkirche
+ `${roof(236,120,34,"#d9775a","#a83a26")}<path fill="#d9775a" d="M266 72h22v104h-22zM304 72h22v104h-22z"/><path fill="#a94f37" d="M279 72h9v104h-9zM317 72h9v104h-9z"/><path fill="#3e9a85" d="M264 72q0-20 13-22q13 2 13 22zM302 72q0-20 13-22q13 2 13 22z"/><path stroke="#3e9a85" stroke-width="2" d="M277 52v-12M315 52v-12"/>${wins(274,92,1)}${wins(312,92,1)}${wins(274,116,1)}${wins(312,116,1)}`,
+ // Lipsia: monumento e torre
+ `<path fill="#8b7f7a" d="M282 176v-50l12-8v-24q20-26 40 0v24l12 8v50z"/><path fill="#6c615f" d="M318 82q10 3 16 12v24l12 8v50h-28z"/><path fill="#3c3738" d="M306 176v-24q8-12 16 0v24z"/>${roof(226,42,40,"#ffe2b0","#b7452f")}${wins(233,146,3,12)}${roof(354,34,36)}${wins(360,152,2,14)}`,
+ // Berlino: torre della TV e Porta di Brandeburgo
+ `<path fill="#e9eef0" d="M347 176l4-108h4l4 108z"/><circle cx="353" cy="66" r="13" fill="#dfe8ea"/><path fill="#8fa5aa" d="M353 53a13 13 0 0 1 0 26q8-13 0-26z"/><path stroke="#d2301f" stroke-width="3" d="M353 53V18"/><path fill="#f0d6a8" d="M226 122h98v12h-98zM236 112h78v10h-78z"/>${[0,1,2,3,4,5].map(i=>`<path fill="#f0d6a8" d="M${230+i*16.4} 134h8v42h-8z"/><path fill="#c6a673" d="M${235+i*16.4} 134h3v42h-3z"/>`).join("")}<path fill="#3e9a85" d="M260 112q15-16 30 0z"/>`];
+window.scene=(n,p=0)=>{const [a,b]=SKY[n],id="sk"+n,x=8+Math.min(1,p)*236,hi=n<3;
+return `<svg class="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Il treno verso ${window.LEVELS[n].to}">
+<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+<path fill="url(#${id})" d="M-200-200h800v430h-800z"/><circle cx="86" cy="78" r="25" fill="#fff6df"/>
+${hi?`<path fill="#8fb9bd" d="M-60 180L30 86L74 128L138 52L196 122L244 74L330 150L420 84L480 180z"/><path fill="#fff" d="M138 52l-27 32l13-3l9 10l10-9l12 8l11-2zM244 74l-20 20l12-2l8 8l9-8l13 2zM30 86l-17 18l13-2l8 6l14-4z"/><path fill="#5d969d" d="M138 52L196 122L170 180H128L146 112zM244 74L330 150L320 180H262z" opacity=".55"/>`:`<path fill="#a9cdbd" d="M-60 180V138q80-30 160-8t150-10t210 14v46z"/>`}
+<path fill="#4a8f86" d="M-60 190V156q70-28 150-8t130 2t240-4v44z"/>${LAND[n]}
+<path fill="#1f6f69" d="M-200 230v-52q160-18 300-6t260 4t240-4v58z"/>
+${[14,40,150,176].map((t,i)=>`<path fill="${i%2?"#17594f":"#1a6358"}" d="M${t} 182l9-${28+i*3}l9 ${28+i*3}z"/>`).join("")}
+<path fill="#0b5560" d="M-200 208h800v30h-800z"/><path stroke="#cfe3e0" stroke-width="2.5" d="M-200 208h800"/><path stroke="#cfe3e0" stroke-width="4" stroke-dasharray="3 9" d="M-200 212h800"/>
+<g transform="translate(${x.toFixed(1)} 0)"><path fill="#d2301f" d="M0 184h42v21h-42zM45 184h42v21h-42zM90 184h32q18 4 24 17q0 4-5 4h-51z"/><path fill="#fff" d="M0 197h146v3h-146z"/><path fill="#17333a" d="M4 187h34v7h-34zM49 187h34v7h-34zM94 187h16v7h-16zM116 187h7q8 2 12 7h-19z"/><path fill="#8f1c10" d="M42 188h3v14h-3zM87 188h3v14h-3z"/>${[8,34,53,79,98,132].map(c=>`<circle cx="${c}" cy="205" r="3.4" fill="#17333a"/>`).join("")}</g></svg>`};
+}
+</script>
+<script>
+// Progressi: sempre nel telefono (localStorage); dentro Claude anche nell'archivio privato della persona.
+const KEY="binario-tedesco-v1", SKEY=KEY+"-sess";
+const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const dayNum=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const blank=()=>({epoch:0,name:"",goal:30,setAt:0,start:-1,days:{},done:{},words:{},passed:{}});
+const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
+const num=(x,d=0)=>Number.isFinite(x)?x:d;
+// Porta qualsiasi dato salvato o incollato a una forma sicura.
+function clean(x){
+  x=obj(x);const s=blank();
+  s.epoch=num(x.epoch);s.name=String(x.name||"").slice(0,40);s.goal=num(x.goal,30);s.setAt=num(x.setAt);s.start=Math.min(5,num(x.start,-1));
+  for(const [k,v] of Object.entries(obj(x.days)))if(/^\d{4}-\d\d-\d\d$/.test(k))s.days[k]=num(v);
+  for(const l of LEVELS){const e=obj(x.passed)[l.id];if(e&&/^\d{4}-\d\d-\d\d$/.test(e.date))s.passed[l.id]={score:num(e.score),date:e.date};
+    for(const u of l.units){const d=obj(x.done)[u.id];if(Array.isArray(d))s.done[u.id]=[0,1,2,3].map(i=>num(d[i]));
+      for(const [w] of u.w){const v=obj(x.words)[w];if(Array.isArray(v))s.words[w]=[num(v[0]),num(v[1]),num(v[2])]}}}
+  return s;
+}
+// Unisce due copie senza perdere nulla; dopo un azzeramento vince la copia con epoch maggiore.
+function merge(a,b){
+  if(a.epoch!==b.epoch)return a.epoch>b.epoch?a:b;
+  const s=blank(),n=a.setAt>=b.setAt?a:b;
+  s.epoch=a.epoch;s.name=n.name;s.goal=n.goal;s.setAt=n.setAt;s.start=Math.max(a.start,b.start);
+  for(const o of [a,b]){
+    for(const k in o.days)s.days[k]=Math.max(s.days[k]||0,o.days[k]);
+    for(const k in o.done)s.done[k]=o.done[k].map((v,i)=>Math.max(v,s.done[k]?.[i]||0));
+    for(const k in o.words)if(!s.words[k]||o.words[k][2]>s.words[k][2])s.words[k]=o.words[k];
+    for(const k in o.passed)if(!s.passed[k]||o.passed[k].score>s.passed[k].score)s.passed[k]=o.passed[k];
+  }
+  return s;
+}
+const Store={state:blank(),local:true,cloud:"no",ref:null,busy:false,again:false,timer:0,onchange(){},
+  load(){try{this.state=clean(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch{this.local=false}},
+  save(){try{localStorage.setItem(KEY,JSON.stringify(this.state))}catch{this.local=false}
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.push(),800)},
+  async connect(){
+    if(!window.claude?.use)return;
+    try{
+      const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+      const id=db&&user&&await user.id();if(!id)return;
+      this.ref=db.doc("data/users/"+id+"/progress");
+      this.ref.onSnapshot(s=>{
+        if(s.metadata?.fromCache&&!s.exists)return;
+        const first=this.cloud==="no";this.cloud="yes";
+        const before=JSON.stringify(this.state);
+        if(s.exists)this.state=merge(this.state,clean(s.data()));
+        if(JSON.stringify(this.state)!==before){try{localStorage.setItem(KEY,JSON.stringify(this.state))}catch{}this.onchange()}
+        else if(first)this.onchange();
+        if(first)this.push();
+      },()=>{this.cloud="err";this.onchange()});
+    }catch{this.cloud="err"}
+  },
+  async push(){
+    if(!this.ref||this.cloud==="no")return;
+    if(this.busy){this.again=true;return}
+    this.busy=true;
+    try{await this.ref.set(JSON.parse(JSON.stringify(this.state)));this.cloud="yes"}catch{this.cloud="err"}
+    this.busy=false;if(this.again){this.again=false;this.push()}
+  },
+  code(){return "BT1."+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(this.state))))},
+  restore(c){
+    c=c.replace(/\s/g,"");if(!c.startsWith("BT1."))throw 0;
+    const x=clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(c.slice(4)),ch=>ch.charCodeAt(0)))));
+    // Un codice ripristinato deve valere anche dopo un azzeramento.
+    x.epoch=Math.max(x.epoch,this.state.epoch);this.state=merge({...this.state,epoch:x.epoch},x);this.save();
+  },
+  reset(){this.state={...blank(),epoch:Date.now()};this.save()},
+  sess(x){try{if(x===undefined)return JSON.parse(localStorage.getItem(SKEY));x?localStorage.setItem(SKEY,JSON.stringify(x)):localStorage.removeItem(SKEY)}catch{return null}}
+};
+</script>
+<script>
+{
+const $=(q,r=document)=>r.querySelector(q), app=$("#app"), nav=$("#nav"), sheet=$("#sheet");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const icon=(d,c="i")=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I={train:'<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l1.5-4M15 21l-1.5-4M9 14h.01M15 14h.01"/>',rev:'<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',exam:'<path d="M4 7h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14 7v11"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21q1-7 8-7t8 7"/>',say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9q2 3 0 6M19 6.5q4 5.5 0 11"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 5l-7 7 7 7"/>',go:'<path d="M9 5l7 7-7 7"/>'};
+const allWords=LEVELS.flatMap((l,n)=>l.units.flatMap(u=>u.w.map(w=>({de:w[0],it:w[1],n,u}))));
+const byDe=Object.fromEntries(allWords.map(w=>[w.de,w]));
+const art=de=>/^(der|die|das) ([A-ZÄÖÜ]\S*)$/.exec(de);
+const deHtml=de=>{const m=art(de);return m?`<span class="${m[1]}">${m[1]}</span> ${esc(m[2])}`:esc(de)};
+const S=()=>Store.state;
+let tab="path",view=null,lev=0,R=null;
+
+/* ---------- voce ---------- */
+let voice=null,tts=null;
+const findVoice=()=>{try{const v=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));voice=v.find(x=>/de.DE/i.test(x.lang)&&x.localService)||v.find(x=>/de.DE/i.test(x.lang))||v[0]||null}catch{}};
+findVoice();try{speechSynthesis.addEventListener("voiceschanged",findVoice)}catch{}
+const hear=()=>!!(voice||tts);
+function say(t,slow){
+  if(!voice)findVoice();
+  if(voice){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=slow?.65:.92;window.__u=u;speechSynthesis.speak(u)}catch{}}
+  else if(tts)tts.speak(t,{language:"de",rate:slow?.75:1}).catch(()=>{});
+}
+const sayBtn=t=>`<button class="say" data-say="${esc(t)}" aria-label="Ascolta">${icon(I.say)}</button>`;
+
+/* ---------- progressi ---------- */
+const xpAll=()=>Object.values(S().days).reduce((a,b)=>a+b,0);
+const addXp=n=>{const k=dayKey();S().days[k]=(S().days[k]||0)+n;Store.save()};
+function streak(){let d=new Date(),n=0;if(!S().days[dayKey(d)])d.setDate(d.getDate()-1);while(S().days[dayKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+const top=()=>{let m=Math.max(0,S().start);LEVELS.forEach((l,i)=>{if(S().passed[l.id])m=Math.max(m,Math.min(5,i+1))});return m};
+const reached=()=>[...LEVELS].reverse().find(l=>S().passed[l.id]);
+const pips=u=>S().done[u.id]||[0,0,0,0];
+const unitDone=u=>pips(u).filter(Boolean).length;
+const levDone=l=>l.units.reduce((a,u)=>a+unitDone(u),0)/(l.units.length*4);
+const GAPS=[0,1,3,7,16,35];
+function grade(de,ok,learn){
+  if(!byDe[de])return;const w=S().words[de];
+  if(learn&&w&&ok)return;
+  const box=ok?Math.min(5,(w?w[0]:0)+1):1;
+  S().words[de]=[box,dayNum()+GAPS[box],Date.now()];Store.save();
+}
+const due=()=>Object.keys(S().words).filter(k=>S().words[k][1]<=dayNum()&&byDe[k]);
+
+/* ---------- esercizi ---------- */
+const kind=w=>art(w.de)?1:/^[A-ZÄÖÜ]/.test(w.de)?2:/^(der|die|das) /.test(w.de)?1:/n$/.test(w.de)?3:4;
+function others(w,key,n=3){
+  const pool=allWords.filter(o=>o.n===w.n&&o.de!==w.de&&o.it!==w.it);
+  const near=shuf(pool.filter(o=>kind(o)===kind(w))),rest=shuf(pool.filter(o=>kind(o)!==kind(w)));
+  return [...new Set([...near,...rest].map(o=>o[key]))].slice(0,n);
+}
+const Q={
+  intro:w=>({k:"intro",de:w.de,it:w.it}),
+  toIt:w=>({k:"mc",sk:"Parole",ask:"Che cosa significa?",big:w.de,de:1,a:w.it,o:shuf([w.it,...others(w,"it")]),w:w.de,say:w.de}),
+  toDe:w=>({k:"mc",sk:"Parole",ask:"Come si dice in tedesco?",big:w.it,a:w.de,o:shuf([w.de,...others(w,"de")]),w:w.de,say:w.de}),
+  listen:w=>({k:"mc",sk:"Ascolto",ask:"Che cosa senti?",audio:w.de,a:w.de,o:shuf([w.de,...others(w,"de")]),w:w.de,note:w.it}),
+  art:w=>{const m=art(w.de);return{k:"mc",sk:"Grammatica",ask:"Qual è l'articolo?",big:"___ "+m[2],a:m[1],o:["der","die","das"],w:w.de,say:w.de,note:w.it}},
+  type:w=>({k:"type",sk:"Scrittura",ask:"Scrivi in tedesco",big:w.it,a:w.de,w:w.de,say:w.de}),
+  match:ws=>({k:"match",sk:"Parole",p:ws.map(w=>[w.de,w.it]),l:shuf(ws.map(w=>w.de)),r:shuf(ws.map(w=>w.it))}),
+  gap:g=>({k:"mc",sk:"Grammatica",ask:"Completa la frase",big:g[0],de:1,a:g[1],o:shuf([g[1],...g[2].split("|")]),note:g[3],say:g[0].replace("___",g[1]),full:g[0].replace("___",g[1])}),
+  order:(s,u)=>{const t=toks(s[0]),low=t.map(x=>x.toLowerCase());
+    const ex=pick([...new Set(u.s.filter(o=>o!==s).flatMap(o=>toks(o[0]).slice(1)))].filter(x=>!low.includes(x.toLowerCase())),2);
+    return{k:"order",sk:"Frasi",ask:"Traduci la frase",big:s[1],a:s[0],b:shuf([...t,...ex]),say:s[0]}},
+  sent:(s,u,l)=>({k:"mc",sk:"Frasi",ask:"Che cosa significa la frase?",big:s[0],de:1,a:s[1],o:shuf([s[1],...pick(l.units.flatMap(x=>x.s).filter(x=>x!==s).map(x=>x[1]),2)]),say:s[0]}),
+  hearSent:(s,u,l)=>({k:"mc",sk:"Ascolto",ask:"Ascolta: che cosa significa?",audio:s[0],a:s[1],o:shuf([s[1],...pick(l.units.flatMap(x=>x.s).filter(x=>x!==s).map(x=>x[1]),2)]),note:s[0]}),
+  read:(r,q)=>({k:"mc",sk:"Lettura",text:r,ask:q[0],a:q[1],o:shuf([q[1],...q[2].split("|")])}),
+  hearQ:q=>({k:"mc",sk:"Ascolto",audio:q[0],ask:q[1],a:q[2],o:shuf([q[2],...q[3].split("|")]),note:q[0]})
+};
+const toks=s=>s.replace(/[.,!?…:]/g,"").replace(/ – /g," ").split(" ");
+const W=u=>u.w.map(w=>byDe[w[0]]);
+const LESSON=[["Parole nuove","Dieci parole con pronuncia e articolo"],["Frasi","Capire e costruire frasi intere"],["Grammatica","Le regole dell'unità in pratica"],["Prova mista","Tutto insieme, con scrittura"]];
+function lesson(u,l,i){
+  const ws=shuf(W(u)),h=hear();
+  if(i===0){const f=b=>{const n=b.filter(w=>art(w.de));return[...b.map(Q.intro),Q.match(b),...pick(b,2).map(Q.toDe),...pick(b,2).map(h?Q.listen:Q.toIt),...pick(n,1).map(Q.art)]};return[...f(ws.slice(0,5)),...f(ws.slice(5))]}
+  if(i===1){const s=shuf(u.s);return[...s.slice(0,3).map(x=>Q.sent(x,u,l)),...s.map(x=>Q.order(x,u)),...s.slice(3).map(x=>(h?Q.hearSent:Q.sent)(x,u,l))]}
+  if(i===2)return[...shuf(u.g).map(Q.gap),...pick(ws.filter(w=>art(w.de)),3).map(Q.art),...pick(u.s,2).map(x=>Q.order(x,u))];
+  return shuf([...ws.slice(0,5).map(Q.type),...ws.slice(5,7).map(Q.toIt),...pick(u.g,3).map(Q.gap),...pick(u.s,2).map(x=>Q.order(x,u)),...(h?pick(u.s,1).map(x=>Q.hearSent(x,u,l)):[])]);
+}
+function exam(l){
+  const ws=shuf(l.units.flatMap(W)),us=shuf(l.units),t=l.test;
+  return[...ws.slice(0,2).map(Q.toIt),...ws.slice(2,4).map(Q.toDe),...ws.slice(4,7).map(Q.type),
+    ...shuf([...t.g,...pick(l.units.flatMap(u=>u.g),4)]).map(Q.gap),
+    ...us.slice(0,3).map(u=>Q.order(pick(u.s,1)[0],u)),
+    ...(hear()?t.listen.map(Q.hearQ):[]),...t.read.q.map(q=>Q.read(t.read,q))];
+}
+const placeBlock=n=>{const l=LEVELS[n];return[...pick(l.test.g,3).map(Q.gap),...pick(l.units.flatMap(W),2).map(Q.toIt)].map(q=>({...q,n}))};
+const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[.,!?'’]/g,"").replace(/\s+/g," ").trim();
+function dist(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
+function check(q,v){
+  if(q.k==="mc")return{ok:v===q.a};
+  if(q.k==="order")return{ok:v.map(i=>q.b[i]).join(" ")===toks(q.a).join(" ")};
+  if(q.k==="type"){
+    if(norm(v)===norm(q.a)){const cap=v.trim().replace(/ss/g,"ß")!==q.a.replace(/ss/g,"ß")&&v.trim().toLowerCase()===q.a.toLowerCase();return{ok:true,warn:cap&&/[A-ZÄÖÜ]/.test(q.a)?"I nomi vogliono la maiuscola: "+q.a:""}}
+    const m=art(q.a),x=norm(v),y=norm(q.a),same=!m||x.split(" ")[0]===m[1];
+    if(same&&y.length>5&&dist(x,y)===1)return{ok:true,warn:"Quasi perfetto, si scrive: "+q.a};
+    return{ok:false,warn:m&&x===norm(m[2])?"Manca l'articolo.":""};
+  }
+  return{ok:true};
+}
+
+/* ---------- sessione ---------- */
+function start(mode,list,ref={}){R={mode,list,ref,i:0,v:null,res:null,log:[],total:list.length,miss:0};draw();scrollTo(0,0);auto()}
+const cur=()=>R.list[R.i];
+const quiet=()=>R.mode==="exam"||R.mode==="place";
+function auto(){const q=R&&cur();if(q&&!R.res&&q.k==="intro"&&voice)say(q.de)}
+function submit(){
+  const q=cur();if(R.res)return next();
+  const given=q.k==="order"?(R.v||[]).map(i=>q.b[i]).join(" "):q.k==="match"||q.k==="intro"?"":R.v;
+  const r=check(q,R.v);
+  if(q.k!=="intro")R.log.push({sk:q.sk,ok:r.ok,ask:q.big||q.ask,a:q.a,g:given,n:q.n});
+  if(q.w&&R.mode!=="place")grade(q.w,r.ok,R.mode!=="review");
+  if(q.k==="intro")return next();
+  if(quiet())return next();
+  if(!r.ok){R.miss++;if(!q.again)R.list.push({...q,again:1,...(q.o&&q.o.length>3?{o:shuf(q.o)}:{})})}
+  R.res=r;draw();if(q.say&&voice)say(q.say);$("#go")?.focus({preventScroll:true});
+}
+function next(){
+  R.i++;R.v=null;R.res=null;
+  if(R.mode==="place"&&R.i>=R.list.length){
+    const n=cur0().n,ok=R.log.filter(x=>x.n===n&&x.ok).length;
+    if(ok>=4&&n<5){R.list.push(...placeBlock(n+1))}else{R.place=ok>=4?5:n;return finish()}
+  }
+  if(R.i>=R.list.length)return finish();
+  draw();scrollTo(0,0);auto();
+}
+const cur0=()=>R.list[R.i-1];
+function finish(){
+  const r=R,good=r.log.filter(x=>x.ok).length;r.end=true;r.good=good;
+  if(r.mode==="lesson"){const d=[...pips(r.ref.u)];d[r.ref.i]=Math.max(d[r.ref.i],r.miss===0?3:r.miss<4?2:1);S().done[r.ref.u.id]=d;r.xp=10+Math.max(0,5-r.miss)}
+  if(r.mode==="review")r.xp=good;
+  if(r.mode==="place"){S().start=Math.max(S().start,r.place);lev=r.place;r.xp=0}
+  if(r.mode==="exam"){r.score=Math.round(good/r.log.length*100);r.pass=r.score>=75;r.xp=r.pass?50:10;
+    if(r.pass){const p=S().passed[r.ref.l.id];if(!p||p.score<r.score)S().passed[r.ref.l.id]={score:r.score,date:dayKey()}}}
+  Store.save();if(r.xp)addXp(r.xp);Store.sess(null);draw();scrollTo(0,0);
+}
+const quit=()=>{R=null;Store.sess(null);sheet.hidden=true;draw();scrollTo(0,0)};
+function keep(){
+  if(!R||R.end)return Store.sess(null);
+  Store.sess({...R,ref:R.ref.u?{u:R.ref.u.id,i:R.ref.i}:R.ref.l?{l:R.ref.l.id}:{}});
+}
+function resume(x){
+  if(!x||!Array.isArray(x.list)||!x.list[x.i])return;
+  const l=LEVELS.find(l=>l.id===x.ref.l||l.units.some(u=>u.id===x.ref.u));
+  if((x.ref.l||x.ref.u)&&!l)return;
+  x.ref=x.ref.u?{u:l.units.find(u=>u.id===x.ref.u),i:x.ref.i,l}:x.ref.l?{l}:{};R=x;if(l)lev=LEVELS.indexOf(l);if(x.mode==="lesson")view={u:x.ref.u};
+}
+
+/* ---------- schermate ---------- */
+function vPath(){
+  const l=LEVELS[lev],open=lev<=top(),p=S().passed[l.id],nextU=l.units.find(u=>unitDone(u)<4);
+  const today=S().days[dayKey()]||0,st=streak();
+  return `<div class="hero">${scene(lev,p?1:levDone(l))}<div class="stats"><span>${st} ${st===1?"giorno":"giorni"} di fila</span><span>Oggi ${today}/${S().goal} punti</span></div>
+  <div class="route"><div><h1>${l.from} – ${l.to}</h1><p>Livello ${l.id}, ${l.name.toLowerCase()}. ${l.can}</p>
+  <div class="levels" role="group" aria-label="Livelli">${LEVELS.map((x,i)=>`<button data-lev="${i}" aria-pressed="${i===lev}" class="${S().passed[x.id]?"passed":i<=top()?"open":""}" aria-label="Livello ${x.id}${S().passed[x.id]?", completato":i>top()?", bloccato":""}">${x.id}</button>`).join("")}</div></div></div></div>
+  <div class="page">${!open?`<div class="locked stack"><h2>Questa tratta è ancora chiusa</h2><p>Si apre quando superi l'esame ${LEVELS[lev-1].id}. Se sai già il tedesco, il test d'ingresso trova il punto giusto da cui partire.</p><button class="btn alt" data-go="place">Fai il test d'ingresso</button></div>`:
+  `<div class="next">${p?(lev<5?`<button class="btn" data-lev="${lev+1}">Continua con ${LEVELS[lev+1].id}</button>`:`<button class="btn" data-tab="review">Continua con il ripasso</button>`):nextU?`<button class="btn" data-unit="${nextU.id}" data-les="${pips(nextU).findIndex(x=>!x)}">Continua: ${nextU.t}</button>`:`<button class="btn bad" data-exam="${l.id}">Vai all'esame ${l.id}</button>`}</div>
+  <ol class="stops">${l.units.map(u=>{const d=unitDone(u);return`<li class="${d===4?"full":d?"some":""}"><button class="stop" data-unit="${u.id}"><span><b>${u.t}</b><span class="soft small">${d===4?"Completata":d?d+" lezioni su 4":"4 lezioni"}</span></span><span class="pips">${pips(u).map(x=>`<i class="${x?"on":""}"></i>`).join("")}</span></button></li>`}).join("")}
+  <li class="exam ${p?"full":""}"><button class="stop" data-exam="${l.id}"><span><b>Esame ${l.id}: arrivo a ${l.to}</b><span class="soft small">${p?`Superato con ${p.score}%`:"Serve il 75% per completare il livello"}</span></span>${icon(I.go)}</button></li></ol>`}</div>`;
+}
+function vUnit(){
+  const u=view.u,d=pips(u);
+  return `<div class="page top"><button class="back" data-back>${icon(I.back)} Percorso</button><h1>${u.t}</h1>
+  <section style="margin-top:18px"><div class="tip">${u.tip.map(t=>`<p>${t}</p>`).join("")}</div></section>
+  <section class="lessons" style="gap:0"><h2>Lezioni</h2>${LESSON.map((x,i)=>`<button data-unit="${u.id}" data-les="${i}" class="${d[i]?"did":""}"><span><b>${x[0]}</b><span class="soft small">${x[1]}</span></span>${d[i]?`<span class="soft small">${["","Fatta","Bene","Perfetta"][d[i]]}</span>`:icon(I.go)}</button>`).join("")}</section>
+  <section><h2>Parole dell'unità</h2>${wordList(W(u))}</section></div>`;
+}
+const wordList=ws=>`<ul class="words">${ws.map(w=>{const b=S().words[w.de]?.[0]||0;return`<li>${hear()?sayBtn(w.de):""}<div><b lang="de">${deHtml(w.de)}</b><span class="soft small">${esc(w.it)}</span></div><span class="box" role="img" aria-label="Memoria ${b} su 5">${[1,2,3,4,5].map(i=>`<i class="${i<=b?"on":""}"></i>`).join("")}</span></li>`}).join("")}</ul>`;
+function vReview(){
+  const d=due(),k=Object.keys(S().words).length;
+  return `<div class="page top"><h1>Ripasso</h1><p class="soft" style="margin:8px 0 18px">Le parole tornano dopo 1, 3, 7, 16 e 35 giorni, poco prima che tu le dimentichi.</p>
+  <div class="locked stack" style="margin:0"><p class="score">${d.length}</p><p>${d.length===1?"parola da ripassare oggi":"parole da ripassare oggi"}${k?`, su ${k} già incontrate`:". Le prime arrivano dopo la tua prima lezione"}.</p>
+  <button class="btn" data-go="review" ${d.length?"":"disabled"}>Ripassa ora</button>${!d.length&&k?`<button class="btn alt" data-go="extra">Allenamento extra</button>`:""}</div>
+  <section><h2>Dizionario</h2><input id="find" class="field" type="search" placeholder="Cerca in tedesco o italiano" aria-label="Cerca una parola" autocomplete="off" autocapitalize="off"><div id="found"></div></section></div>`;
+}
+function find(){const f=norm($("#find")?.value||""),box=$("#found");if(!box)return;
+  const r=f?allWords.filter(w=>norm(w.de).includes(f)||norm(w.it).includes(f)):allWords.filter(w=>S().words[w.de]);
+  box.innerHTML=r.length?wordList(r.slice(0,60)):`<p class="soft">${f?"Nessuna parola trovata.":"Qui trovi le parole che hai già incontrato."}</p>`}
+function vExam(){
+  const r=reached();
+  return `<div class="page top"><h1>${r?`Il tuo livello è ${r.id}`:"I tuoi livelli"}</h1><p class="soft" style="margin:8px 0 18px">Ogni esame verifica lettura, ascolto, scrittura, parole e grammatica. Con almeno il 75% il livello risulta completato. È una stima della tua preparazione, non un certificato ufficiale come quelli del Goethe-Institut.</p>
+  <div class="stack">${LEVELS.map((l,i)=>ticket(l)+(i<=top()?`<button class="btn ${S().passed[l.id]||i<top()?"alt":""}" data-exam="${l.id}">${S().passed[l.id]?"Ripeti l'esame ":"Fai l'esame "}${l.id}</button>`:"")).join("")}</div>
+  <section><h2>Non sai da dove partire?</h2><p>Il test d'ingresso sale di livello finché rispondi bene e apre la tratta adatta a te.</p><button class="btn alt" data-go="place">Fai il test d'ingresso</button></section></div>`;
+}
+function ticket(l){const p=S().passed[l.id],i=LEVELS.indexOf(l);
+  return `<div class="ticket ${p?"on":""}"><div><b>${l.from} – ${l.to}</b><span class="small">${p?`Completato il ${p.date.split("-").reverse().join(".")} con ${p.score}%`:i<=top()?`${l.name}. Lezioni completate: ${Math.round(levDone(l)*100)}%`:`${l.name}. Ancora chiuso`}</span></div><div class="stub">${l.id}</div></div>`}
+function vMe(){
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return[["dom","lun","mar","mer","gio","ven","sab"][d.getDay()],S().days[dayKey(d)]||0]}),mx=Math.max(S().goal,...days.map(d=>d[1]));
+  const where=Store.cloud==="yes"?"I progressi sono salvati nel tuo account Claude e su questo dispositivo.":Store.local?"I progressi sono salvati su questo dispositivo. Se cancelli i dati del browser si perdono: tieni una copia del codice qui sotto.":"Questo browser non permette di salvare. Copia il codice qui sotto prima di chiudere.";
+  return `<div class="page top"><h1>${S().name?`Ciao, ${esc(S().name)}`:"Il tuo profilo"}</h1>
+  <section><div class="figs"><p><b>${streak()}</b>giorni di fila</p><p><b>${xpAll()}</b>punti</p><p><b>${Object.keys(S().words).length}</b>parole</p></div></section>
+  <section><h2>Ultimi sette giorni</h2><div class="week">${days.map(d=>`<div><span>${d[1]||""}</span><i class="${d[1]>=S().goal?"hit":""}" style="height:${Math.round(d[1]/mx*62)}px"></i>${d[0]}</div>`).join("")}</div></section>
+  <section><h2>Obiettivo al giorno</h2><div class="seg">${[15,30,50,80].map(g=>`<button data-goal="${g}" aria-pressed="${S().goal===g}">${g} punti</button>`).join("")}</div><p class="soft small">Una lezione vale da 10 a 15 punti.</p></section>
+  <section><h2>Nome</h2><input id="name" class="field" maxlength="40" value="${esc(S().name)}" placeholder="Come ti chiami?" aria-label="Nome" autocomplete="given-name"></section>
+  <section><h2>Salvataggio</h2><p>${where}</p><button class="btn alt" data-go="copy">Copia il codice dei progressi</button>
+  <textarea id="code" class="field" placeholder="Incolla qui un codice per riprendere su un altro telefono" aria-label="Codice dei progressi" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button class="btn alt" data-go="restore">Ripristina dal codice</button><p id="msg" role="status"></p></section>
+  ${hear()?"":`<section><h2>Audio</h2><p>Su questo dispositivo manca una voce tedesca. Su iPhone la trovi in Impostazioni, Accessibilità, Contenuto letto ad alta voce, Voci.</p></section>`}
+  <section><button class="btn alt" data-go="ask-reset">Ricomincia da zero</button></section></div>`;
+}
+function vWelcome(){
+  return `<div class="hero">${scene(0,.15)}<div class="route"><div><h1>In treno verso il tedesco</h1><p>Sei tratte da Verona a Berlino, una per ogni livello da A1 a C2. Alla fine di ognuna c'è un esame.</p></div></div></div>
+  <div class="page stack" style="padding-top:22px"><button class="btn" data-go="zero">Parto da zero</button><button class="btn alt" data-go="place">So già qualcosa: test d'ingresso</button><button class="btn alt" data-go="havecode">Ho già un codice dei progressi</button></div>`;
+}
+function vRun(){
+  const q=cur(),r=R.res,done=R.i/R.list.length*100;let b="",ready=true,label=q.k==="intro"?"Avanti":quiet()?"Conferma":"Controlla";
+  if(q.k==="intro")b=`<p class="ask">Parola nuova</p><div class="card"><div class="big" lang="de">${deHtml(q.de)}</div><p>${esc(q.it)}</p>${hear()?sayBtn(q.de):""}</div>`;
+  else if(q.k==="match"){ready=(R.v?.done||[]).length===q.p.length;const v=R.v||{done:[]};
+    const col=(a,s)=>a.map(x=>{const g=v.done.some(d=>q.p[d][s]===x);return`<button class="opt ${g?"gone":""} ${v.bad?.[s]===x?"wrong":""}" ${s?"":'lang="de"'} data-m="${s}" data-x="${esc(x)}" ${g?"disabled":""} aria-pressed="${v.sel?.[0]===s&&v.sel[1]===x}">${esc(x)}</button>`});
+    const A=col(q.l,0),B=col(q.r,1);b=`<p class="ask">Abbina le parole</p><div class="pairs">${A.map((x,i)=>x+B[i]).join("")}</div>`}
+  else{
+    b=(q.text?`<div class="text" lang="de"><h3>${q.text.t}</h3>${q.text.de}</div>`:"")+`<p class="${q.text||(q.audio&&!q.w)?"big\" style=\"font-size:23px":"ask"}">${esc(q.ask)}</p>`;
+    if(q.audio)b+=`<div><button class="play" data-say="${esc(q.audio)}" aria-label="Ascolta">${icon(I.say)}</button><p style="text-align:center"><button class="soft small" data-slow="${esc(q.audio)}">Più lentamente</button></p></div>`;
+    if(q.big)b+=`<div class="big" ${q.de?'lang="de"':""}>${esc(q.big).replace("___",'<span aria-label="spazio vuoto">____</span>')}</div>`;
+    if(q.k==="mc"){ready=R.v!=null;b+=`<div class="opts">${q.o.map(o=>`<button class="opt ${r?(o===q.a?"right":o===R.v?"wrong":""):""}" data-o="${esc(o)}" aria-pressed="${o===R.v}" ${r?"disabled":""}>${esc(o)}</button>`).join("")}</div>`}
+    if(q.k==="order"){const v=R.v||[];ready=v.length>0;b+=`<div class="slots" aria-label="La tua frase">${v.map((i,p)=>`<button class="tile" data-un="${p}" ${r?"disabled style=\"color:inherit;background:none\"":""}>${esc(q.b[i])}</button>`).join("")}</div><div class="bank">${q.b.map((t,i)=>`<button class="tile" data-t="${i}" ${v.includes(i)||r?"disabled":""}>${esc(t)}</button>`).join("")}</div>`}
+    if(q.k==="type"){ready=!!(R.v||"").trim();b+=`<form id="tf"><input id="ans" class="field" lang="de" value="${esc(R.v||"")}" ${r?"readonly":""} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Risposta" placeholder="${art(q.a)?"Articolo e nome":"Inizia con "+esc(q.a[0])}"><div class="keys">${["ä","ö","ü","ß"].map(c=>`<button type="button" data-key="${c}">${c}</button>`).join("")}</div></form>`}
+  }
+  const fb=r?`<div class="fb" role="status"><b>${r.ok?"Giusto!":"Non ancora"}</b>${!r.ok&&q.a?`<p>Risposta: <b style="font-size:inherit" lang="de">${esc(q.full||q.a)}</b></p>`:""}${r.warn?`<p>${esc(r.warn)}</p>`:""}${q.note?`<p>${esc(q.note)}</p>`:""}</div>`:"";
+  return `<div class="run"><header><button data-go="quit" aria-label="Esci">${icon(I.x)}</button><div class="bar"><i style="width:${R.mode==="place"?Math.min(95,(R.i/30)*100):done}%"></i></div>${quiet()?`<span class="count">${R.i+1}${R.mode==="exam"?" / "+R.list.length:""}</span>`:""}</header>
+  <div class="q">${b}</div><div class="foot ${r?(r.ok?"good":"no"):""}">${fb}<button id="go" class="btn ${r&&!r.ok?"bad":""}" data-go="submit" ${ready||r?"":"disabled"}>${r?"Avanti":label}</button></div></div>`;
+}
+function vEnd(){
+  const r=R;let b="",go="Continua";
+  const skills=[...new Set(r.log.map(x=>x.sk))].map(s=>{const a=r.log.filter(x=>x.sk===s),p=Math.round(a.filter(x=>x.ok).length/a.length*100);return`<div class="skill"><span>${s}</span><div class="bar"><i style="width:${p}%"></i></div><span>${p}%</span></div>`}).join("");
+  const errs=r.log.filter(x=>!x.ok).map(x=>`<div class="err"><p>${esc(x.ask)}</p><p><b lang="de">${esc(x.a)}</b></p>${x.g?`<p class="soft small">Hai risposto: ${esc(x.g)}</p>`:""}</div>`).join("");
+  if(r.mode==="exam"){const l=r.ref.l,n=LEVELS.indexOf(l);
+    b=r.pass?`${scene(n,1)}<h1>Livello ${l.id} completato</h1>${ticket(l).replace('class="ticket on"','class="ticket on" style="width:100%;text-align:left"')}<p>${n<5?`Benvenuto a ${l.to}. Ora si apre la tratta ${LEVELS[n+1].id} verso ${LEVELS[n+1].to}.`:"Sei arrivato a Berlino, capolinea del viaggio."}</p>`
+    :`<h1>Esame ${l.id} non ancora superato</h1><p class="score">${r.score}%</p><p>Serve il 75%. Rivedi gli errori qui sotto e riprova quando vuoi: le domande cambiano.</p>`;
+    b+=`<h2 style="margin-top:12px">Risultati per abilità</h2>${skills}`;
+    if(!hear())b+=`<p class="soft small">L'ascolto non è stato valutato perché manca una voce tedesca.</p>`;
+    if(errs)b+=`<h2 style="margin-top:12px">Errori da rivedere</h2><div style="width:100%">${errs}</div>`}
+  else if(r.mode==="place"){const l=LEVELS[r.place];b=`${scene(r.place,0)}<h1>Parti dal livello ${l.id}</h1><p>${r.place?`Le tratte precedenti restano aperte. Per segnarle come completate, supera i loro esami.`:"Si comincia dalle basi, con calma."}</p>`}
+  else b=`${r.mode==="lesson"?scene(lev,levDone(LEVELS[lev])):""}<h1>${r.miss?"Ben fatto":"Perfetto, nessun errore"}</h1><p class="score">+${r.xp}</p><p>punti. Oggi sei a ${S().days[dayKey()]||0} su ${S().goal}.</p>`;
+  return `<div class="page top stack end">${b}<button class="btn" data-go="done">${go}</button></div>`;
+}
+const TABS=[["path","Percorso","train"],["review","Ripasso","rev"],["exam","Esami","exam"],["me","Profilo","me"]];
+function draw(){
+  const fresh=S().start<0&&!Object.keys(S().done).length&&!R&&tab!=="me";
+  app.innerHTML=R?(R.end?vEnd():vRun()):fresh?vWelcome():view?vUnit():{path:vPath,review:vReview,exam:vExam,me:vMe}[tab]();
+  nav.hidden=!!R||fresh;const n=due().length;
+  nav.innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':""}>${icon(I[t[2]])}${t[1]}${t[0]==="review"&&n?` (${n})`:""}</button>`).join("");
+  if(!R&&tab==="review"&&!view)find();
+  if(R&&!R.end&&cur().k==="type"&&!R.res){const e=$("#ans");e.focus({preventScroll:true});e.setSelectionRange(e.value.length,e.value.length)}
+  keep();
+}
+function ask(h,p,btns){sheet.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${h}"><h2>${h}</h2><p>${p}</p>${btns}</div>`;sheet.hidden=false;$("button",sheet).focus()}
+const setMsg=t=>{const m=$("#msg");if(m)m.textContent=t};
+const openExam=l=>{const p=levDone(l);ask(`Esame ${l.id}`,`${hear()?"Circa 25":"Circa 22"} domande senza correzioni intermedie. Serve il 75%.${p<1&&!S().passed[l.id]?` Hai completato il ${Math.round(p*100)}% delle lezioni: puoi provare lo stesso.`:""}`,`<button class="btn" data-startexam="${l.id}">Inizia l'esame</button><button class="btn alt" data-close>Non ora</button>`)};
+const act={
+  submit,quit:()=>R.i?ask("Vuoi uscire?","Le risposte di questa sessione andranno perse.",`<button class="btn" data-close>Continua</button><button class="btn alt" data-go="leave">Esci</button>`):quit(),
+  leave:quit,done(){const m=R.mode;if(m==="exam"&&R.pass)lev=Math.min(5,LEVELS.indexOf(R.ref.l)+1);if(m==="place"||m==="exam")tab="path",view=null;R=null;draw();scrollTo(0,0)},
+  zero(){S().start=0;Store.save();lev=0;draw()},place(){start("place",placeBlock(0))},
+  havecode(){tab="me";draw();$("#code").focus()},
+  review(){start("review",pick(due(),15).map(k=>rev(byDe[k])))},extra(){start("review",pick(Object.keys(S().words).filter(k=>byDe[k]),12).map(k=>rev(byDe[k])))},
+  async copy(){const c=Store.code();try{await navigator.clipboard.writeText(c);setMsg("Codice copiato. Incollalo in una nota o in un messaggio a te stesso.")}catch{const t=$("#code");t.value=c;t.select();setMsg("Copia il codice dal riquadro qui sopra.")}},
+  restore(){try{Store.restore($("#code").value);if(S().start<0)S().start=0;Store.save();lev=top();draw();setMsg("Progressi ripristinati.")}catch{setMsg("Il codice non è completo. Copialo di nuovo per intero, da BT1 alla fine.")}},
+  "ask-reset"(){ask("Ricominciare da zero?","Lezioni, parole, punti ed esami superati verranno cancellati.",`<button class="btn" data-close>Tieni i progressi</button><button class="btn bad" data-go="reset">Cancella tutto</button>`)},
+  reset(){Store.reset();sheet.hidden=true;tab="path";view=null;lev=0;draw();scrollTo(0,0)}
+};
+const rev=w=>{const b=S().words[w.de]?.[0]||1;return b>=3?Q.type(w):pick([Q.toDe,Q.toIt,...(hear()?[Q.listen]:[]),...(art(w.de)?[Q.art]:[])],1)[0](w)};
+function match(s,x){const q=cur(),v=R.v||{done:[]};delete v.bad;
+  if(!s)say(x);
+  if(!v.sel||v.sel[0]===s)v.sel=[s,x];
+  else{const de=s?v.sel[1]:x,it=s?x:v.sel[1],i=q.p.findIndex(p=>p[0]===de&&p[1]===it);if(i>=0)v.done.push(i);else v.bad=[de,it];v.sel=null}
+  R.v=v;draw()}
+document.addEventListener("click",e=>{
+  if(e.target===sheet){sheet.hidden=true;return}
+  const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset;
+  if("close"in d)sheet.hidden=true;
+  else if(d.say)say(d.say);else if(d.slow)say(d.slow,1);
+  else if(d.o!=null){R.v=d.o;draw()}
+  else if(d.m!=null)match(+d.m,d.x);
+  else if(d.t!=null){R.v=[...(R.v||[]),+d.t];draw()}
+  else if(d.un!=null){R.v.splice(+d.un,1);draw()}
+  else if(d.key){const i=$("#ans"),a=i.selectionStart,z=i.selectionEnd;if(!i.readOnly){i.setRangeText(d.key,a,z,"end");i.focus();i.dispatchEvent(new Event("input",{bubbles:true}))}}
+  else if(d.les!=null){const l=LEVELS.find(l=>l.units.some(u=>u.id===d.unit)),u=l.units.find(u=>u.id===d.unit);view={u};lev=LEVELS.indexOf(l);start("lesson",lesson(u,l,+d.les),{u,l,i:+d.les})}
+  else if(d.unit){view={u:LEVELS[lev].units.find(u=>u.id===d.unit)};draw();scrollTo(0,0)}
+  else if(d.exam)openExam(LEVELS.find(l=>l.id===d.exam));
+  else if(d.startexam){sheet.hidden=true;const l=LEVELS.find(l=>l.id===d.startexam);view=null;start("exam",exam(l),{l})}
+  else if(d.lev!=null){lev=+d.lev;draw()}
+  else if(d.tab){tab=d.tab;view=null;draw();scrollTo(0,0)}
+  else if("back"in d){view=null;draw();scrollTo(0,0)}
+  else if(d.goal){S().goal=+d.goal;S().setAt=Date.now();Store.save();draw()}
+  else if(d.go)act[d.go]?.();
+});
+document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-key]"))e.preventDefault()});
+document.addEventListener("input",e=>{
+  if(e.target.id==="ans"){R.v=e.target.value;$("#go").disabled=!R.v.trim();keep()}
+  if(e.target.id==="find")find();
+  if(e.target.id==="name"){S().name=e.target.value;S().setAt=Date.now();Store.save()}
+});
+document.addEventListener("submit",e=>{e.preventDefault();if(R&&(R.res||(R.v||"").trim()))submit()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")sheet.hidden=true;
+  if(!R||R.end||!sheet.hidden||e.target.id==="ans")return;
+  const q=cur();if(/^[1-4]$/.test(e.key)&&q.k==="mc"&&!R.res&&q.o[e.key-1]){R.v=q.o[e.key-1];draw()}
+  if(e.key==="Enter"&&e.target.tagName!=="BUTTON"&&!$("#go").disabled){e.preventDefault();submit()}
+});
+Store.load();lev=top();resume(Store.sess());
+Store.onchange=()=>{if(R||/INPUT|TEXTAREA/.test(document.activeElement?.tagName))return;if(!view)lev=Math.max(lev,top());draw()};
+draw();Store.connect();
+window.claude?.use?.("tts").then(t=>{tts=t;if(t&&!R&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))draw()}).catch(()=>{});
+// App a sé (non dentro Claude): funziona anche senza rete.
+if("serviceWorker"in navigator&&self===top0()&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
+function top0(){try{return window.top}catch{return null}}
+}
+</script>
+</body>
+</html>
